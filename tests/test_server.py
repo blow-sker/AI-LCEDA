@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import threading
 import unittest
@@ -30,6 +31,8 @@ class ServerTests(unittest.TestCase):
             html = response.read().decode("utf-8")
 
         self.assertIn("AI-LCEDA 本地工作台", html)
+        plain_text = re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", html))
+        self.assertIn("AI改变世界", plain_text)
         self.assertIn("开始硬件开发", html)
         self.assertIn("fluid-background.js", html)
 
