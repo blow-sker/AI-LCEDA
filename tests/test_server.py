@@ -46,6 +46,14 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(response.status, 200)
         self.assertIn("requestAnimationFrame", script)
 
+    def test_serves_hero_background_video(self) -> None:
+        with urlopen(f"{self.base_url}/assets/hero-ai-loop.mp4", timeout=5) as response:
+            video = response.read(32)
+
+        self.assertEqual(response.status, 200)
+        self.assertIn("video/mp4", response.headers.get_content_type())
+        self.assertGreater(len(video), 16)
+
     def test_created_project_is_returned_by_api(self) -> None:
         body = json.dumps(
             {"requirement": "做一块 USB-C 供电的 ESP32 环境采集板"},

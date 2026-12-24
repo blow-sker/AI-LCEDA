@@ -3,6 +3,7 @@
   if (!canvas) return;
   const context = canvas.getContext("2d", { alpha: false });
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const heroVideo = document.getElementById("hero-background");
 
   const blobs = [
     { x: 0.18, y: 0.42, radius: 0.44, color: [25, 126, 214], speed: 0.00011, phase: 0.2 },
@@ -21,6 +22,8 @@
   let width = 0;
   let height = 0;
   let dpr = 1;
+  let running = false;
+  let animationFrame = 0;
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -141,8 +144,22 @@
   }
 
   function frame(time) {
+    if (!running) return;
     draw(time);
-    window.requestAnimationFrame(frame);
+    animationFrame = window.requestAnimationFrame(frame);
+  }
+
+  function stopCanvas() {
+    running = false;
+    window.cancelAnimationFrame(animationFrame);
+    canvas.hidden = true;
+  }
+
+  function startCanvas() {
+    if (running || reducedMotion) return;
+    canvas.hidden = false;
+    running = true;
+    animationFrame = window.requestAnimationFrame(frame);
   }
 
   resize();
@@ -151,15 +168,31 @@
     resize();
     draw(0);
   });
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !reducedMotion && !window.__fluidRunning) {
-      window.__fluidRunning = true;
-      window.requestAnimationFrame(frame);
-    }
-  });
 
-  if (!reducedMotion) {
-    window.__fluidRunning = true;
-    window.requestAnimationFrame(frame);
+  if (heroVideo) {
+    if (reducedMotion) {
+      stopCanvas();
+      heroVideo.pause();
+    } else {
+      heroVideo.addEventListener("playing", stopCanvas, { once: true });
+      heroVideo.addEventListener(
+        "error",
+        () => {
+          heroVideo.hidden = true;
+          startCanvas();
+        },
+        { once: true },
+      );
+      const playAttempt = heroVideo.play();
+      if (playAttempt) {
+        playAttempt.catch(() => {
+          heroVideo.hidden = true;
+          startCanvas();
+        });
+      }
+      if (!heroVideo.paused && heroVideo.readyState >= 2) stopCanvas();
+    }
+  } else {
+    startCanvas();
   }
 })();

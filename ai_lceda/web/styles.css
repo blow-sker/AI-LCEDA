@@ -46,6 +46,18 @@ a { color: inherit; text-decoration: none; }
   background: #03070d;
 }
 
+#hero-background {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #03070d;
+  pointer-events: none;
+  filter: brightness(0.74) saturate(1.08) contrast(1.04);
+}
+
 .background-shade {
   position: fixed;
   z-index: 1;
@@ -737,3 +749,322 @@ textarea::placeholder { color: #63788b; }
   .workflow { grid-template-columns: 1fr; }
   .home-footer { flex-direction: column; gap: 8px; }
 }
+
+/* Light theme */
+:root {
+  color-scheme: light;
+  --bg: #f3f7fb;
+  --panel: rgba(255, 255, 255, 0.84);
+  --panel-solid: #ffffff;
+  --line: rgba(91, 117, 147, 0.16);
+  --line-strong: rgba(34, 105, 205, 0.32);
+  --text: #102033;
+  --muted: #65768a;
+  --blue: #166de0;
+  --cyan: #12a597;
+  --violet: #6e56d8;
+  --warning: #c88216;
+  --danger: #d94f65;
+  --shadow: 0 24px 70px rgba(55, 78, 105, 0.13);
+}
+
+html,
+body {
+  color: var(--text);
+  background: #f3f7fb;
+}
+
+#hero-background {
+  opacity: 0.22;
+  filter: brightness(2.6) saturate(0.62) contrast(0.55);
+}
+
+#fluid-background { background: #edf3f9; }
+
+.background-shade {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.42), rgba(244, 248, 252, 0.74) 54%, rgba(239, 245, 251, 0.93) 100%),
+    linear-gradient(180deg, rgba(250, 252, 255, 0.72), rgba(241, 246, 251, 0.88));
+}
+
+#app[data-view="maker"] #hero-background,
+#app[data-view="maker"] #fluid-background { opacity: 0.06; }
+#app[data-view="maker"] .background-shade {
+  background: linear-gradient(180deg, rgba(245, 248, 252, 0.94), rgba(238, 244, 250, 0.98));
+}
+
+.site-header { color: #112238; }
+#app[data-view="maker"] .site-header {
+  background: rgba(255, 255, 255, 0.86);
+  border-bottom-color: rgba(84, 108, 137, 0.16);
+}
+
+.brand-symbol {
+  border-color: rgba(37, 105, 201, 0.25);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 30px rgba(43, 92, 153, 0.11);
+}
+.brand-symbol i { background: #1c70d8; }
+.brand-symbol i:nth-child(3) { background: #13a99b; }
+.brand-lockup strong { color: #102033; }
+.brand-lockup small { color: #8290a2; }
+
+.home-nav a { color: #5f7084; }
+.home-nav a:hover { color: #155fc6; }
+.home-runtime { color: #68798d; }
+.home-runtime i { background: #12a597; box-shadow: 0 0 12px rgba(18, 165, 151, 0.42); }
+.header-cta {
+  border-color: #26384d;
+  color: #13243a;
+  background: rgba(255, 255, 255, 0.64);
+}
+.header-cta:hover { color: white; background: #13243a; }
+.back-button,
+.status-chip {
+  border-color: rgba(84, 108, 137, 0.18);
+  color: #5a6c81;
+  background: rgba(255, 255, 255, 0.74);
+}
+.status-chip.ready { color: #087b70; border-color: rgba(18, 165, 151, 0.25); }
+.status-chip.missing { color: #a86d17; }
+
+.hero-kicker {
+  border-color: rgba(68, 102, 143, 0.17);
+  color: #52677e;
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 8px 28px rgba(47, 75, 109, 0.08);
+}
+.hero h1 { text-shadow: none; }
+.hero h1 span { color: #10243d; }
+.hero h1 em {
+  color: #708299;
+  font-weight: 700;
+}
+.hero-copy { color: #52657b; }
+.hero-primary {
+  color: #fff;
+  background: linear-gradient(115deg, #176fe2, #3b8ff0);
+  box-shadow: 0 16px 42px rgba(28, 111, 220, 0.23);
+}
+.hero-secondary {
+  border-color: rgba(67, 95, 128, 0.2);
+  color: #2b4058;
+  background: rgba(255, 255, 255, 0.68);
+}
+.hero-secondary:hover { border-color: var(--line-strong); background: white; }
+.scroll-cue { color: #74869a; }
+.scroll-mouse { border-color: rgba(74, 99, 128, 0.34); }
+.scroll-mouse i { background: #55708d; }
+
+.story-section::before {
+  background: rgba(249, 251, 253, 0.82);
+  border-color: rgba(91, 117, 147, 0.14);
+  backdrop-filter: blur(28px);
+}
+.section-heading > span,
+.section-heading div > span,
+.agent-canvas-copy > span,
+.cli-copy > span { color: #176fe2; }
+.section-heading h2,
+.agent-canvas-copy h2,
+.cli-copy h2 { color: #10243d; }
+.section-heading p,
+.agent-canvas-copy > p,
+.cli-copy > p { color: #65768a; }
+.outline-pill {
+  border-color: #26384d;
+  color: #16283e;
+  background: rgba(255, 255, 255, 0.68);
+}
+.outline-pill:hover { color: white; background: #14263c; }
+
+.showcase-tabs {
+  border-color: rgba(87, 112, 143, 0.16);
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 8px 28px rgba(51, 80, 112, 0.07);
+}
+.showcase-tabs button { color: #6a7a8e; }
+.showcase-tabs button:hover { color: #163455; }
+.showcase-tabs button.active {
+  color: white;
+  background: #152a43;
+  box-shadow: 0 7px 18px rgba(25, 53, 87, 0.2);
+}
+
+.showcase-stage {
+  border-color: rgba(87, 112, 143, 0.16);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 24px 70px rgba(55, 78, 105, 0.11);
+}
+.showcase-description { border-color: rgba(87, 112, 143, 0.15); }
+.showcase-step { color: #176fe2; }
+.showcase-description h3 { color: #12263e; }
+.showcase-description > p { color: #6b7b8f; }
+.showcase-list li { color: #43566c; }
+.showcase-list li::before { border-color: #13a99b; box-shadow: none; }
+.preview-disclaimer { color: #8996a5; }
+.showcase-preview {
+  border-color: rgba(87, 112, 143, 0.18);
+  background:
+    linear-gradient(rgba(38, 108, 204, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(38, 108, 204, 0.045) 1px, transparent 1px),
+    #f7fafe;
+  background-size: 24px 24px;
+  box-shadow: inset 0 0 50px rgba(56, 122, 192, 0.06);
+}
+.preview-chrome {
+  border-color: #dce6f0;
+  background: rgba(238, 244, 249, 0.96);
+}
+.preview-chrome strong { color: #62758b; }
+.preview-chrome small { color: #1a70d9; }
+.spec-preview-grid article,
+.pcb-stats span,
+.file-row,
+.selection-foot {
+  border-color: rgba(83, 109, 138, 0.16);
+  background: rgba(255, 255, 255, 0.82);
+}
+.spec-preview-grid small { color: #176fe2; }
+.spec-preview-grid strong,
+.bom-preview b,
+.selection-foot strong,
+.file-row strong { color: #172b42; }
+.spec-preview-grid span,
+.bom-preview > div,
+.pcb-stats span,
+.file-row small { color: #6b7a8d; }
+.constraint-line {
+  border-color: rgba(18, 165, 151, 0.22);
+  background: rgba(18, 165, 151, 0.07);
+}
+.constraint-line > span { color: white; background: #13a296; }
+.constraint-line strong { color: #117c73; }
+.bom-preview { border-color: rgba(83, 109, 138, 0.16); background: rgba(255, 255, 255, 0.7); }
+.bom-preview > div { border-color: rgba(83, 109, 138, 0.13); }
+.bom-preview .bom-head { background: #edf3f8; color: #748497; }
+.bom-preview em,
+.file-row em { color: #0f978b; }
+.selection-foot { border-color: rgba(110, 86, 216, 0.2); background: rgba(110, 86, 216, 0.06); }
+.selection-foot span { color: #6750c5; }
+.schematic-preview {
+  border-color: rgba(83, 109, 138, 0.16);
+  background: rgba(255, 255, 255, 0.7);
+}
+.schematic-preview span { color: #235b9f; background: white; }
+.schematic-tags span { border-color: rgba(83, 109, 138, 0.16); color: #65768a; background: rgba(255, 255, 255, 0.6); }
+.pcb-board {
+  border-color: rgba(18, 165, 151, 0.3);
+  background: rgba(40, 175, 156, 0.09);
+  box-shadow: inset 0 0 35px rgba(18, 165, 151, 0.04);
+}
+.pcb-stats b { color: #0f998d; }
+.file-icon { background: #eef6ff; }
+.file-icon.fab { background: #edf9f7; }
+.file-icon.qa { background: #f2efff; }
+
+.canvas-points article {
+  border-color: rgba(83, 109, 138, 0.15);
+  background: rgba(255, 255, 255, 0.68);
+}
+.canvas-points strong { color: #21354d; }
+.canvas-demo {
+  border-color: rgba(83, 109, 138, 0.16);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow);
+}
+.canvas-demo-head { border-color: rgba(83, 109, 138, 0.14); color: #748396; background: rgba(241, 246, 251, 0.9); }
+.canvas-demo-head em { color: #0e978c; }
+.canvas-field {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(71, 132, 205, 0.11), transparent 47%),
+    linear-gradient(rgba(46, 100, 164, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46, 100, 164, 0.06) 1px, transparent 1px),
+    #f6f9fd;
+  background-size: auto, 28px 28px, 28px 28px;
+}
+.canvas-node {
+  border-color: rgba(80, 107, 139, 0.18);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 28px rgba(47, 73, 102, 0.11);
+}
+.canvas-node small { color: #176fe2; }
+.canvas-node strong { color: #1a2f47; }
+.canvas-field path { stroke: rgba(43, 119, 199, 0.46); }
+
+.recent-placeholder {
+  border-color: rgba(83, 109, 138, 0.2);
+  color: #6d7c8f;
+  background: rgba(255, 255, 255, 0.56);
+}
+.recent-card {
+  border-color: rgba(83, 109, 138, 0.16);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 14px 36px rgba(52, 75, 103, 0.08);
+}
+.recent-card:hover { border-color: rgba(34, 105, 205, 0.3); background: white; }
+.recent-card strong { color: #192e46; }
+.recent-card p,
+.recent-number,
+.recent-arrow { color: #718195; }
+.home-footer { color: #6c7d90; background: #eaf0f6; }
+
+.maker-view { color: var(--text); }
+.panel {
+  border-color: rgba(83, 109, 138, 0.16);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 20px 58px rgba(55, 78, 105, 0.11);
+}
+.composer h1,
+.panel-heading h2,
+.project-brief,
+.workflow strong { color: #152940; }
+.eyebrow { color: #176fe2; }
+.lead,
+.empty-state p,
+.workflow small,
+.safety-note,
+.execution-notice p,
+.project-item span,
+.list-placeholder { color: #68798d; }
+textarea {
+  border-color: rgba(83, 109, 138, 0.2);
+  color: #14283f;
+  background: rgba(255, 255, 255, 0.84);
+}
+textarea::placeholder { color: #8b99aa; }
+textarea:focus { border-color: #4b92e8; box-shadow: 0 0 0 4px rgba(43, 119, 220, 0.09); }
+.examples span { color: #748497; }
+.examples button,
+.ghost,
+.text-button {
+  border-color: rgba(83, 109, 138, 0.18);
+  color: #53667d;
+  background: rgba(241, 246, 251, 0.82);
+}
+.primary { color: white; background: linear-gradient(110deg, #176fe2, #3b90ef); }
+.safety-note { border-color: rgba(83, 109, 138, 0.14); }
+.safety-note span { color: #0f988c; }
+.project-brief {
+  border-left-color: #277bdf;
+  background: #edf5ff;
+}
+.phase-badge { border-color: rgba(34, 105, 205, 0.25); color: #1766c9; background: #eaf3ff; }
+.meta-item { border-color: rgba(83, 109, 138, 0.15); color: #728296; background: rgba(246, 249, 252, 0.74); }
+.workflow li,
+.project-item {
+  border-color: rgba(83, 109, 138, 0.15);
+  background: rgba(247, 250, 253, 0.78);
+}
+.workflow li.current {
+  border-color: rgba(34, 105, 205, 0.35);
+  background: #edf5ff;
+  box-shadow: inset 3px 0 #277bdf;
+}
+.workflow li.current b { color: #176fe2; }
+.execution-notice {
+  border-color: rgba(200, 130, 22, 0.22);
+  background: #fff8ea;
+}
+.execution-notice strong { color: #a66c10; }
+.form-message { color: #d34d62; }

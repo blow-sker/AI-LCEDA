@@ -10,6 +10,9 @@
 <body>
   <div id="app" data-view="home">
     <canvas id="fluid-background" aria-hidden="true"></canvas>
+    <video id="hero-background" autoplay muted loop playsinline preload="auto" poster="/assets/hero-ai-poster.jpg" aria-hidden="true">
+      <source src="/assets/hero-ai-loop.mp4" type="video/mp4">
+    </video>
     <div class="background-shade" aria-hidden="true"></div>
 
     <header class="site-header">
@@ -22,9 +25,8 @@
       </button>
 
       <nav class="home-nav" aria-label="首页导航">
-        <a href="#showcase">智能体</a>
+        <a href="#showcase">能力</a>
         <a href="#agent-canvas">工作台</a>
-        <a href="#cli">MCP / CLI</a>
         <a href="#recent">最近项目</a>
       </nav>
 
@@ -49,8 +51,7 @@
             <em>改变世界</em>
           </h1>
           <p class="hero-copy">
-            描述产品需求，由智能体自主完成器件选型、原理图、PCB、规则验证与制造文件。
-            设计修改后，锁定约束并精准完成增量改版。
+            一句话，自主完成硬件研发并交付可下单工程。
           </p>
           <div class="hero-actions">
             <button class="hero-primary" id="enter-maker" type="button">
@@ -61,24 +62,7 @@
               继续最近项目
             </button>
           </div>
-          <div class="hero-meta">
-            <span><i></i>本地优先执行</span>
-            <span>嘉立创 EDA 原生工程</span>
-            <span>DeepSeek 驱动</span>
-          </div>
-          <div class="hero-film-label">
-            <span>01</span>
-            <div>
-              <small>AI-LCEDA AGENT · LIVE FLUID DEMO</small>
-              <strong>从语言进入硬件制造</strong>
-            </div>
-          </div>
-          <div class="hero-film-meta">
-            <span>实时程序化背景</span>
-            <i></i>
-            <span>LOCAL AGENT</span>
-          </div>
-          <a class="scroll-cue" href="#capabilities">
+          <a class="scroll-cue" href="#showcase">
             <span class="scroll-mouse"><i></i></span>
             向下探索
           </a>
@@ -87,9 +71,8 @@
         <section class="story-section model-showcase-section" id="showcase">
           <div class="showcase-title-row">
             <div class="section-heading">
-              <span>AI-LCEDA AGENT 0.2 · PREVIEW</span>
-              <h2>从一句需求，到一块可制造的板</h2>
-              <p>不是一次性的回答，而是持续读取工程状态、调用工具、检查结果并自主修复的硬件开发过程。</p>
+              <span>AI-LCEDA AGENT</span>
+              <h2>一个智能体，走完整个硬件流程</h2>
             </div>
             <button class="outline-pill" type="button" data-enter-maker>立即体验</button>
           </div>
@@ -106,13 +89,12 @@
             <div class="showcase-description">
               <div class="showcase-step">01 / 05</div>
               <h3 id="showcase-heading">把一句话变成可执行规格</h3>
-              <p id="showcase-copy">拆解供电、接口、器件、尺寸、成本和供应链约束，缺失参数显式标记为假设，关键锁定项由用户确认。</p>
+              <p id="showcase-copy">自动拆解供电、接口、器件和结构约束。</p>
               <ul class="showcase-list" id="showcase-list">
                 <li>结构化需求与假设</li>
                 <li>功能模块和电源树</li>
-                <li>机器可校验的验收指标</li>
               </ul>
-              <div class="preview-disclaimer"><i></i>界面为工作流预览，不代替真实执行结果</div>
+              <div class="preview-disclaimer"><i></i>工作流预览</div>
             </div>
 
             <div class="showcase-preview">
@@ -184,12 +166,12 @@
         <section class="story-section agent-canvas-section" id="agent-canvas">
           <div class="agent-canvas-copy">
             <span>HARDWARE CANVAS</span>
-            <h2>像硬件总工一样管理整个开发过程</h2>
-            <p>需求、器件、原理图、PCB 和验证都在同一张工程画布中关联。修改一个需求时，智能体沿设计图定位影响范围，而不是重做整块板。</p>
+            <h2>每一步，都有据可查</h2>
+            <p>需求、器件、原理图和 PCB 始终关联。</p>
             <div class="canvas-points">
-              <article><b>01</b><div><strong>工程状态可视化</strong><small>每一步都关联真实工程与执行日志</small></div></article>
-              <article><b>02</b><div><strong>约束锁定与追踪</strong><small>锁定项与验证证据一一对应</small></div></article>
-              <article><b>03</b><div><strong>局部修复</strong><small>错误定位到具体器件、网络或对象</small></div></article>
+              <article><b>01</b><div><strong>真实工程</strong></div></article>
+              <article><b>02</b><div><strong>约束锁定</strong></div></article>
+              <article><b>03</b><div><strong>局部修复</strong></div></article>
             </div>
           </div>
           <div class="canvas-demo">
@@ -210,7 +192,7 @@
           </div>
         </section>
 
-        <section class="story-section cli-section" id="cli">
+        <section class="story-section cli-section" id="cli" hidden>
           <div class="cli-copy">
             <span>MCP / CLI</span>
             <h2>让 Agent 真正操作硬件工具</h2>
@@ -236,7 +218,7 @@
           </div>
         </section>
 
-        <section class="story-section" id="capabilities">
+        <section class="story-section" id="capabilities" hidden>
           <div class="section-heading">
             <span>END-TO-END HARDWARE CREATION</span>
             <h2>从需求到下单，不再只是生成一张图</h2>
@@ -282,7 +264,7 @@
           </div>
         </section>
 
-        <section class="story-section workflow-section" id="workflow">
+        <section class="story-section workflow-section" id="workflow" hidden>
           <div class="section-heading">
             <span>AGENT WORKFLOW</span>
             <h2>像硬件总工一样思考，像工具链一样执行</h2>
@@ -315,7 +297,7 @@
 
         <footer class="home-footer">
           <strong>AI-LCEDA</strong>
-          <span>真实工具执行 · 原生可编辑 · 锁定约束增量改版</span>
+          <span>本地运行 · 原生工程 · 可验证交付</span>
         </footer>
       </section>
 
