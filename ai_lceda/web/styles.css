@@ -775,16 +775,16 @@ body {
 }
 
 #hero-background {
-  opacity: 0.22;
-  filter: brightness(2.6) saturate(0.62) contrast(0.55);
+  opacity: 0.86;
+  filter: saturate(0.9) contrast(0.94);
 }
 
 #fluid-background { background: #edf3f9; }
 
 .background-shade {
   background:
-    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.42), rgba(244, 248, 252, 0.74) 54%, rgba(239, 245, 251, 0.93) 100%),
-    linear-gradient(180deg, rgba(250, 252, 255, 0.72), rgba(241, 246, 251, 0.88));
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.03), rgba(248, 251, 254, 0.08) 58%, rgba(241, 246, 251, 0.22) 100%),
+    linear-gradient(180deg, rgba(251, 253, 255, 0.05), rgba(243, 248, 252, 0.16));
 }
 
 #app[data-view="maker"] #hero-background,

@@ -244,7 +244,8 @@ def build_frame(index: int) -> np.ndarray:
     )
     frame *= vignette[..., None]
     frame = np.clip(frame, 0, 255).astype(np.uint8)
-    return frame
+    # Invert the composition into a light, pastel loop for the light theme.
+    return 255 - frame
 
 
 def generate() -> None:
@@ -265,6 +266,8 @@ def generate() -> None:
         str(FPS),
         "-i",
         "-",
+        "-vf",
+        "eq=saturation=0.72:contrast=0.82:brightness=0.04",
         "-an",
         "-c:v",
         "libx264",
