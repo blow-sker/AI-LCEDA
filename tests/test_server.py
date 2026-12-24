@@ -30,6 +30,15 @@ class ServerTests(unittest.TestCase):
             html = response.read().decode("utf-8")
 
         self.assertIn("AI-LCEDA 本地工作台", html)
+        self.assertIn("开始硬件开发", html)
+        self.assertIn("fluid-background.js", html)
+
+    def test_serves_fluid_background_script(self) -> None:
+        with urlopen(f"{self.base_url}/fluid-background.js", timeout=5) as response:
+            script = response.read().decode("utf-8")
+
+        self.assertEqual(response.status, 200)
+        self.assertIn("requestAnimationFrame", script)
 
     def test_created_project_is_returned_by_api(self) -> None:
         body = json.dumps(
@@ -56,4 +65,3 @@ class ServerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

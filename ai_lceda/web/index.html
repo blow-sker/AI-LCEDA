@@ -4,109 +4,238 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI-LCEDA 本地工作台</title>
+  <meta name="description" content="一句话驱动 AI 自主完成硬件方案、原理图、PCB、验证与制造交付。">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
+  <div id="app" data-view="home">
+    <canvas id="fluid-background" aria-hidden="true"></canvas>
+    <div class="background-shade" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark">AI</div>
-      <div>
-        <strong>AI-LCEDA</strong>
-        <span>面向嘉立创 EDA 的硬件自主开发智能体</span>
-      </div>
-    </div>
-    <div class="status-row" id="status-row">
-      <span class="status-chip"><i></i>本地服务</span>
-      <span class="status-chip" id="model-chip"><i></i>DeepSeek 检测中</span>
-      <span class="status-chip" id="eda-chip"><i></i>嘉立创 CLI 检测中</span>
-    </div>
-  </header>
-
-  <main class="shell">
-    <section class="composer panel">
-      <div class="eyebrow">PROJECT BRIEF</div>
-      <h1>一句话，定义一块板</h1>
-      <p class="lead">描述产品用途、供电、接口、尺寸和成本。智能体会把需求转换为可验证的硬件工程任务。</p>
-
-      <label class="sr-only" for="requirement">硬件需求</label>
-      <textarea id="requirement" maxlength="4000" placeholder="例如：做一块 USB-C 供电的 ESP32-S3 环境采集板，带温湿度传感器和 RS485，尺寸 60×40mm，四层板，BOM 成本控制在 80 元以内。"></textarea>
-
-      <div class="examples">
-        <span>快速示例</span>
-        <button type="button" data-example="做一块锂电池供电的 555 呼吸灯板，要能 Type-C 充电。">555 呼吸灯板</button>
-        <button type="button" data-example="做一块 USB-C 供电的 ESP32-S3 环境采集板，带温湿度传感器和 RS485，尺寸 60×40mm，四层板，BOM 成本控制在 80 元以内。">ESP32 采集板</button>
-      </div>
-
-      <button class="primary" id="create-button" type="button">
-        创建本地项目
-        <span>→</span>
+    <header class="site-header">
+      <button class="brand-lockup" id="brand-home" type="button" aria-label="返回首页">
+        <span class="brand-symbol"><i></i><i></i><i></i></span>
+        <span>
+          <strong>AI-LCEDA</strong>
+          <small>Autonomous Hardware Agent</small>
+        </span>
       </button>
-      <div class="form-message" id="form-message" role="status"></div>
 
-      <div class="safety-note">
-        <span>本地优先</span>
-        工程、约束和制造文件保存在本机；模型只接收当前任务所需内容。
+      <nav class="home-nav" aria-label="首页导航">
+        <a href="#workflow">工作流程</a>
+        <a href="#capabilities">核心能力</a>
+        <a href="#recent">最近项目</a>
+      </nav>
+
+      <div class="header-actions home-only">
+        <span class="home-runtime" id="home-runtime"><i></i>本地智能体</span>
+        <button class="header-cta" id="enter-maker-top" type="button">进入工作台 <span>↗</span></button>
       </div>
-    </section>
 
-    <section class="workspace">
-      <div class="panel project-panel" id="project-panel">
-        <div class="empty-state" id="empty-state">
-          <div class="empty-orbit"><span></span></div>
-          <h2>等待第一个硬件项目</h2>
-          <p>输入一句话后，这里将显示需求、阶段进度、模型状态、验证结果和工程产物。</p>
+      <div class="header-actions maker-only">
+        <button class="back-button" id="back-home" type="button">← 首页</button>
+        <span class="status-chip" data-model-chip><i></i>DeepSeek 检测中</span>
+        <span class="status-chip" data-eda-chip><i></i>嘉立创 CLI 检测中</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="view home-view" id="home-view">
+        <div class="hero">
+          <div class="hero-kicker"><span></span> AI 原生硬件开发平台</div>
+          <h1>
+            <span>一句话，</span>
+            <em>让硬件从构想到可制造</em>
+          </h1>
+          <p class="hero-copy">
+            描述产品需求，由智能体自主完成器件选型、原理图、PCB、规则验证与制造文件。
+            设计修改后，锁定约束并精准完成增量改版。
+          </p>
+          <div class="hero-actions">
+            <button class="hero-primary" id="enter-maker" type="button">
+              开始硬件开发
+              <span>→</span>
+            </button>
+            <button class="hero-secondary" id="continue-project" type="button" hidden>
+              继续最近项目
+            </button>
+          </div>
+          <div class="hero-meta">
+            <span><i></i>本地优先执行</span>
+            <span>嘉立创 EDA 原生工程</span>
+            <span>DeepSeek 驱动</span>
+          </div>
+          <a class="scroll-cue" href="#capabilities">
+            <span class="scroll-mouse"><i></i></span>
+            向下探索
+          </a>
         </div>
 
-        <div id="project-detail" hidden>
-          <div class="panel-heading">
+        <section class="story-section" id="capabilities">
+          <div class="section-heading">
+            <span>END-TO-END HARDWARE CREATION</span>
+            <h2>从需求到下单，不再只是生成一张图</h2>
+            <p>每个节点都由真实工具执行并留下可复验记录。</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card feature-card-wide">
+              <div class="feature-index">01</div>
+              <div class="feature-visual prompt-visual">
+                <div class="prompt-line long"></div>
+                <div class="prompt-line"></div>
+                <div class="prompt-cursor"></div>
+              </div>
+              <h3>一句产品构想</h3>
+              <p>自动拆解供电、接口、主控、结构、成本和供应链约束，形成可执行硬件规格。</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-index">02</div>
+              <div class="feature-visual board-visual">
+                <i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <h3>真实 EDA 执行</h3>
+              <p>直接调用嘉立创 EDA CLI，生成可编辑的 .eprj3 工程。</p>
+            </article>
+            <article class="feature-card">
+              <div class="feature-index">03</div>
+              <div class="feature-visual verification-visual">
+                <span></span><span></span><span></span>
+              </div>
+              <h3>闭环验证</h3>
+              <p>ERC、DRC、DFM、采购与电源预算自动复验，错误驱动局部修复。</p>
+            </article>
+            <article class="feature-card feature-card-wide">
+              <div class="feature-index">04</div>
+              <div class="feature-visual revision-visual">
+                <span class="lock-node">LOCK</span>
+                <span class="flow-line"></span>
+                <span class="patch-node">ECO</span>
+              </div>
+              <h3>锁定约束增量改版</h3>
+              <p>保留主控、板框、接口与关键布局，只修改受影响模块，并输出完整差异记录。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="story-section workflow-section" id="workflow">
+          <div class="section-heading">
+            <span>AGENT WORKFLOW</span>
+            <h2>像硬件总工一样思考，像工具链一样执行</h2>
+          </div>
+          <div class="stage-rail">
+            <div><b>01</b><strong>理解需求</strong><small>规格与约束</small></div>
+            <i></i>
+            <div><b>02</b><strong>设计选型</strong><small>架构、器件与 BOM</small></div>
+            <i></i>
+            <div><b>03</b><strong>原理图</strong><small>Source API 写入</small></div>
+            <i></i>
+            <div><b>04</b><strong>PCB</strong><small>布局、布线与铺铜</small></div>
+            <i></i>
+            <div><b>05</b><strong>验证交付</strong><small>规则与制造文件</small></div>
+          </div>
+        </section>
+
+        <section class="story-section recent-section" id="recent">
+          <div class="section-heading compact">
             <div>
-              <div class="eyebrow">ACTIVE PROJECT</div>
-              <h2 id="project-title"></h2>
+              <span>CONTINUE BUILDING</span>
+              <h2>最近的本地项目</h2>
             </div>
-            <span class="phase-badge" id="project-phase">需求分析</span>
+            <button class="text-button" id="home-refresh" type="button">刷新项目</button>
           </div>
-          <p class="project-brief" id="project-requirement"></p>
-          <div class="project-meta" id="project-meta"></div>
-
-          <ol class="workflow" id="workflow">
-            <li data-stage="requirements"><b>01</b><span><strong>需求与约束</strong><small>产品规格、锁定项和验收目标</small></span></li>
-            <li data-stage="selection"><b>02</b><span><strong>架构与选型</strong><small>电源树、器件方案和 BOM</small></span></li>
-            <li data-stage="schematic"><b>03</b><span><strong>原理图</strong><small>嘉立创 EDA Source API</small></span></li>
-            <li data-stage="pcb"><b>04</b><span><strong>PCB</strong><small>布局、布线、铺铜与丝印</small></span></li>
-            <li data-stage="verification"><b>05</b><span><strong>规则验证</strong><small>ERC、DRC、DFM 与关键指标</small></span></li>
-            <li data-stage="delivery"><b>06</b><span><strong>制造交付</strong><small>.eprj3、BOM 和生产文件</small></span></li>
-          </ol>
-
-          <div class="execution-notice">
-            <strong>当前里程碑：项目登记</strong>
-            <p>工作台骨架已记录需求。DeepSeek 规划器和嘉立创 EDA 执行器将在下一阶段接入；当前页面不会伪造生成结果。</p>
+          <div class="home-recent-list" id="home-recent-list">
+            <div class="recent-placeholder">正在读取本地项目…</div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="panel projects-panel">
-        <div class="panel-heading compact">
-          <div>
-            <div class="eyebrow">LOCAL PROJECTS</div>
-            <h2>最近项目</h2>
-          </div>
-          <button class="ghost" id="refresh-button" type="button">刷新</button>
-        </div>
-        <div class="project-list" id="project-list">
-          <div class="list-placeholder">正在读取本地项目…</div>
-        </div>
-      </div>
-    </section>
-  </main>
+        <footer class="home-footer">
+          <strong>AI-LCEDA</strong>
+          <span>真实工具执行 · 原生可编辑 · 锁定约束增量改版</span>
+        </footer>
+      </section>
 
-  <footer>
-    <span>AI-LCEDA <b id="version-label">local</b></span>
-    <span>真实工具执行 · 原生可编辑 · 锁定约束增量改版</span>
-  </footer>
+      <section class="view maker-view" id="maker-view" hidden>
+        <div class="maker-shell">
+          <aside class="composer panel">
+            <div class="eyebrow">NEW HARDWARE PROJECT</div>
+            <h1>描述你要做的板</h1>
+            <p class="lead">一句话说明用途、供电、接口、尺寸和目标成本。智能体会把自然语言变成可执行的硬件工程任务。</p>
 
+            <label class="sr-only" for="requirement">硬件需求</label>
+            <textarea id="requirement" maxlength="4000" placeholder="例如：做一块 USB-C 供电的 ESP32-S3 环境采集板，带温湿度传感器和 RS485，尺寸 60×40mm，四层板，BOM 成本控制在 80 元以内。"></textarea>
+
+            <div class="examples">
+              <span>快速示例</span>
+              <button type="button" data-example="做一块锂电池供电的 555 呼吸灯板，要能 Type-C 充电。">555 呼吸灯板</button>
+              <button type="button" data-example="做一块 USB-C 供电的 ESP32-S3 环境采集板，带温湿度传感器和 RS485，尺寸 60×40mm，四层板，BOM 成本控制在 80 元以内。">ESP32 采集板</button>
+            </div>
+
+            <button class="primary" id="create-button" type="button">
+              <span id="create-button-label">创建本地项目</span>
+              <span>→</span>
+            </button>
+            <div class="form-message" id="form-message" role="status"></div>
+
+            <div class="safety-note">
+              <span>本地优先</span>
+              工程、约束和制造文件保存在本机；模型只接收当前任务所需内容。
+            </div>
+          </aside>
+
+          <section class="workspace">
+            <div class="panel project-panel" id="project-panel">
+              <div class="empty-state" id="empty-state">
+                <div class="empty-orbit"><span></span></div>
+                <h2>等待第一个硬件项目</h2>
+                <p>输入一句话后，这里将显示需求、阶段进度、模型状态、验证结果和工程产物。</p>
+              </div>
+
+              <div id="project-detail" hidden>
+                <div class="panel-heading">
+                  <div>
+                    <div class="eyebrow">ACTIVE PROJECT</div>
+                    <h2 id="project-title"></h2>
+                  </div>
+                  <span class="phase-badge" id="project-phase">需求分析</span>
+                </div>
+                <p class="project-brief" id="project-requirement"></p>
+                <div class="project-meta" id="project-meta"></div>
+
+                <ol class="workflow" id="workflow-list">
+                  <li data-stage="requirements"><b>01</b><span><strong>需求与约束</strong><small>产品规格、锁定项和验收目标</small></span></li>
+                  <li data-stage="selection"><b>02</b><span><strong>架构与选型</strong><small>电源树、器件方案和 BOM</small></span></li>
+                  <li data-stage="schematic"><b>03</b><span><strong>原理图</strong><small>嘉立创 EDA Source API</small></span></li>
+                  <li data-stage="pcb"><b>04</b><span><strong>PCB</strong><small>布局、布线、铺铜与丝印</small></span></li>
+                  <li data-stage="verification"><b>05</b><span><strong>规则验证</strong><small>ERC、DRC、DFM 与关键指标</small></span></li>
+                  <li data-stage="delivery"><b>06</b><span><strong>制造交付</strong><small>.eprj3、BOM 和生产文件</small></span></li>
+                </ol>
+
+                <div class="execution-notice">
+                  <strong>当前里程碑：项目登记</strong>
+                  <p>工作台已记录需求。DeepSeek 规划器和嘉立创 EDA 执行器将在下一阶段接入；当前页面不会伪造生成结果。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel projects-panel">
+              <div class="panel-heading compact">
+                <div>
+                  <div class="eyebrow">LOCAL PROJECTS</div>
+                  <h2>最近项目</h2>
+                </div>
+                <button class="ghost" id="refresh-button" type="button">刷新</button>
+              </div>
+              <div class="project-list" id="project-list">
+                <div class="list-placeholder">正在读取本地项目…</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/fluid-background.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -2,9 +2,11 @@ const state = {
   projects: [],
   selectedId: null,
   status: null,
+  view: "home",
 };
 
 const $ = (id) => document.getElementById(id);
+const app = $("app");
 const requirementInput = $("requirement");
 const createButton = $("create-button");
 const formMessage = $("form-message");
@@ -41,18 +43,53 @@ async function api(path, options = {}) {
   return payload;
 }
 
+function showView(view, { updateHash = true } = {}) {
+  const nextView = view === "maker" ? "maker" : "home";
+  state.view = nextView;
+  app.dataset.view = nextView;
+  $("home-view").hidden = nextView !== "home";
+  $("maker-view").hidden = nextView !== "maker";
+
+  if (updateHash) {
+    const nextHash = nextView === "maker" ? "#maker" : "#top";
+    if (window.location.hash !== nextHash) {
+      window.history.pushState({ view: nextView }, "", nextHash);
+    }
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (nextView === "maker") {
+    window.setTimeout(() => requirementInput.focus({ preventScroll: true }), 420);
+  }
+}
+
+function routeFromLocation() {
+  const hash = window.location.hash;
+  if (hash.startsWith("#project/")) {
+    state.selectedId = hash.slice("#project/".length);
+    showView("maker", { updateHash: false });
+    return;
+  }
+  showView(hash === "#maker" ? "maker" : "home", { updateHash: false });
+}
+
 async function loadStatus() {
   const payload = await api("/api/status");
   state.status = payload;
-  $("version-label").textContent = `v${payload.version}`;
-
   const checks = payload.environment.checks;
-  const modelChip = $("model-chip");
-  const edaChip = $("eda-chip");
-  modelChip.className = `status-chip ${checks.deepseek_api_key.configured ? "ready" : "missing"}`;
-  modelChip.innerHTML = `<i></i>DeepSeek ${checks.deepseek_api_key.configured ? "已配置" : "未配置"}`;
-  edaChip.className = `status-chip ${checks.jlceda_cli.configured ? "ready" : "missing"}`;
-  edaChip.innerHTML = `<i></i>嘉立创 CLI ${checks.jlceda_cli.configured ? "已配置" : "未配置"}`;
+  const modelReady = checks.deepseek_api_key.configured;
+  const edaReady = checks.jlceda_cli.configured;
+
+  document.querySelectorAll("[data-model-chip]").forEach((chip) => {
+    chip.className = `status-chip ${modelReady ? "ready" : "missing"}`;
+    chip.innerHTML = `<i></i>DeepSeek ${modelReady ? "已配置" : "未配置"}`;
+  });
+  document.querySelectorAll("[data-eda-chip]").forEach((chip) => {
+    chip.className = `status-chip ${edaReady ? "ready" : "missing"}`;
+    chip.innerHTML = `<i></i>嘉立创 CLI ${edaReady ? "已配置" : "未配置"}`;
+  });
+  const runtime = $("home-runtime");
+  runtime.classList.toggle("ready", edaReady && modelReady);
+  runtime.innerHTML = `<i></i>${edaReady ? "本地工具已就绪" : "本地智能体运行中"}`;
 }
 
 async function loadProjects() {
@@ -60,11 +97,16 @@ async function loadProjects() {
   state.projects = payload.projects;
   if (!state.selectedId && state.projects.length) {
     state.selectedId = state.projects[0].id;
+  } else if (state.selectedId && !state.projects.some((item) => item.id === state.selectedId)) {
+    state.selectedId = state.projects[0]?.id || null;
   }
   renderProjectList();
-  if (state.selectedId) {
-    const selected = state.projects.find((item) => item.id === state.selectedId);
-    if (selected) renderProject(selected);
+  renderHomeRecent();
+  const selected = state.projects.find((item) => item.id === state.selectedId);
+  if (selected) renderProject(selected);
+  else {
+    $("empty-state").hidden = false;
+    $("project-detail").hidden = true;
   }
 }
 
@@ -80,8 +122,38 @@ function renderProjectList() {
       <span>${escapeHtml(stageLabels[project.stage] || project.stage)} · ${escapeHtml(formatTime(project.updated_at))}</span>
     </button>
   `).join("");
-  list.querySelectorAll("[data-project-id]").forEach((button) => {
-    button.addEventListener("click", () => selectProject(button.dataset.projectId));
+  bindProjectButtons(list);
+}
+
+function renderHomeRecent() {
+  const list = $("home-recent-list");
+  const continueButton = $("continue-project");
+  if (!state.projects.length) {
+    list.innerHTML = '<div class="recent-placeholder">还没有项目。进入工作台，写下第一条硬件需求。</div>';
+    continueButton.hidden = true;
+    return;
+  }
+
+  const latest = state.projects[0];
+  continueButton.hidden = false;
+  continueButton.textContent = `继续：${latest.title.slice(0, 18)}${latest.title.length > 18 ? "…" : ""}`;
+  list.innerHTML = state.projects.slice(0, 4).map((project, index) => `
+    <button class="recent-card ${index === 0 ? "recent-card-featured" : ""}" data-project-id="${project.id}" type="button">
+      <span class="recent-number">0${index + 1}</span>
+      <div>
+        <small>${escapeHtml(stageLabels[project.stage] || project.stage)}</small>
+        <strong>${escapeHtml(project.title)}</strong>
+        <p>${escapeHtml(project.requirement)}</p>
+      </div>
+      <span class="recent-arrow">↗</span>
+    </button>
+  `).join("");
+  bindProjectButtons(list);
+}
+
+function bindProjectButtons(container) {
+  container.querySelectorAll("[data-project-id]").forEach((button) => {
+    button.addEventListener("click", () => openProject(button.dataset.projectId));
   });
 }
 
@@ -97,17 +169,19 @@ function renderProject(project) {
     <span class="meta-item">模型 ${escapeHtml(project.model.provider)} / ${escapeHtml(project.model.status)}</span>
     <span class="meta-item">创建 ${escapeHtml(formatTime(project.created_at))}</span>
   `;
-  document.querySelectorAll("#workflow li").forEach((item) => {
+  document.querySelectorAll("#workflow-list li").forEach((item) => {
     item.classList.toggle("current", item.dataset.stage === project.stage);
   });
 }
 
-function selectProject(projectId) {
+function openProject(projectId) {
   const project = state.projects.find((item) => item.id === projectId);
   if (!project) return;
   state.selectedId = projectId;
   renderProject(project);
   renderProjectList();
+  showView("maker");
+  window.history.replaceState({ view: "maker", projectId }, "", `#project/${projectId}`);
 }
 
 async function createProject() {
@@ -120,7 +194,7 @@ async function createProject() {
   }
 
   createButton.disabled = true;
-  createButton.firstChild.textContent = "正在登记项目 ";
+  $("create-button-label").textContent = "正在登记项目";
   try {
     const payload = await api("/api/projects", {
       method: "POST",
@@ -130,11 +204,17 @@ async function createProject() {
     state.selectedId = payload.project.id;
     await loadProjects();
     renderProject(payload.project);
+    showView("maker", { updateHash: false });
+    window.history.replaceState(
+      { view: "maker", projectId: payload.project.id },
+      "",
+      `#project/${payload.project.id}`,
+    );
   } catch (error) {
     formMessage.textContent = `创建失败：${error.message}`;
   } finally {
     createButton.disabled = false;
-    createButton.firstChild.textContent = "创建本地项目 ";
+    $("create-button-label").textContent = "创建本地项目";
   }
 }
 
@@ -145,12 +225,25 @@ document.querySelectorAll("[data-example]").forEach((button) => {
   });
 });
 
-createButton.addEventListener("click", createProject);
+$("enter-maker").addEventListener("click", () => showView("maker"));
+$("enter-maker-top").addEventListener("click", () => showView("maker"));
+$("back-home").addEventListener("click", () => showView("home"));
+$("brand-home").addEventListener("click", () => showView("home"));
+$("continue-project").addEventListener("click", () => {
+  if (!state.projects.length) return;
+  openProject(state.projects[0].id);
+});
 $("refresh-button").addEventListener("click", async () => {
   await loadStatus();
   await loadProjects();
 });
+$("home-refresh").addEventListener("click", loadProjects);
+createButton.addEventListener("click", createProject);
 
+window.addEventListener("hashchange", routeFromLocation);
+window.addEventListener("popstate", routeFromLocation);
+
+routeFromLocation();
 Promise.all([loadStatus(), loadProjects()]).catch((error) => {
   formMessage.textContent = `本地服务连接失败：${error.message}`;
 });
