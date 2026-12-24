@@ -50,6 +50,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     plan.add_argument("project_id", help="local project ID")
 
+    review = subparsers.add_parser(
+        "review",
+        help="electrically review and repair a generated spec and build plan",
+    )
+    review.add_argument("project_id", help="local project ID")
+
     eda = subparsers.add_parser(
         "eda-doctor",
         help="probe the installed JLCEDA Pro CLI and editor bridge",
@@ -134,6 +140,40 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "status": result["project"]["status"],
                     "model": result["metadata"].get("model"),
                     "components": len(result["build_plan"]["components"]),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    if args.command == "review":
+        from .integrations.deepseek import DeepSeekClient, DeepSeekError
+        from .orchestrator import ProjectOrchestrator
+        from .planner import HardwarePlanner
+        from .schemas import SchemaError
+        from .store import ProjectStore
+        from .config import workspace_root
+
+        store = ProjectStore(workspace_root())
+        orchestrator = ProjectOrchestrator(
+            store,
+            HardwarePlanner(DeepSeekClient()),
+        )
+        try:
+            result = orchestrator.review_project(args.project_id)
+        except (DeepSeekError, SchemaError, KeyError, ValueError, FileNotFoundError) as exc:
+            print(f"Review failed: {exc}", file=sys.stderr)
+            return 2
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "project_id": args.project_id,
+                    "status": result["project"]["status"],
+                    "model": result["metadata"].get("model"),
+                    "components": len(result["build_plan"]["components"]),
+                    "connections": len(result["build_plan"]["connections"]),
                 },
                 ensure_ascii=False,
                 indent=2,

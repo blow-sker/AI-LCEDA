@@ -82,7 +82,44 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["metadata"]["model"], "deepseek-chat")
         self.assertEqual(len(result["build_plan"]["components"]), 2)
 
+    def test_review_replaces_plan_and_preserves_previous_version(self) -> None:
+        initial = ProjectOrchestrator(self.store, FakePlanner()).plan_project(
+            self.project["id"]
+        )
+        self.assertEqual(initial["project"]["status"], "planned")
+
+        class ReviewPlanner(FakePlanner):
+            def review_design(
+                self,
+                project: dict[str, object],
+                design: dict[str, object],
+                *,
+                review_notes: str = "",
+            ) -> dict[str, object]:
+                payload = copy.deepcopy(sample_design_response())
+                payload["build_plan"]["connections"].append(
+                    {"name": "GND", "endpoints": ["U1.GND"], "net_class": "ground"}
+                )
+                payload["metadata"] = {
+                    "provider": "deepseek",
+                    "model": "deepseek-chat",
+                    "request_id": "review-1",
+                }
+                return payload
+
+        result = ProjectOrchestrator(self.store, ReviewPlanner()).review_project(
+            self.project["id"]
+        )
+
+        self.assertEqual(result["project"]["model"]["status"], "reviewed")
+        self.assertEqual(len(result["build_plan"]["connections"]), 2)
+        self.assertTrue(
+            (
+                self.store.project_dir(self.project["id"])
+                / "build-plan.previous.json"
+            ).is_file()
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
-

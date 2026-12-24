@@ -100,3 +100,96 @@ class ProjectOrchestrator:
             )
             raise
 
+    def review_project(self, project_id: str) -> dict[str, Any]:
+        project = self.store.get(project_id)
+        previous_spec = self.store.read_json(project_id, "spec.json")
+        previous_plan = self.store.read_json(project_id, "build-plan.json")
+        self.store.update(project_id, status="reviewing", stage="selection")
+        self.store.add_event(
+            project_id,
+            "design_review_started",
+            "Electrical completeness review started.",
+        )
+        self.store.append_action(
+            project_id,
+            {
+                "type": "design_review",
+                "provider": "deepseek",
+                "status": "started",
+            },
+        )
+
+        try:
+            revised = self.planner.review_design(
+                project,
+                {"spec": previous_spec, "build_plan": previous_plan},
+            )
+            metadata = revised.pop("metadata", {})
+            self.store.write_json(project_id, "spec.previous.json", previous_spec)
+            self.store.write_json(
+                project_id,
+                "build-plan.previous.json",
+                previous_plan,
+            )
+            spec_path = self.store.write_json(project_id, "spec.json", revised["spec"])
+            plan_path = self.store.write_json(
+                project_id,
+                "build-plan.json",
+                revised["build_plan"],
+            )
+            updated = self.store.update(
+                project_id,
+                status="planned",
+                stage="selection",
+                model={
+                    "provider": "deepseek",
+                    "status": "reviewed",
+                    "name": metadata.get("model"),
+                    "request_id": metadata.get("request_id"),
+                    "usage": metadata.get("usage") or {},
+                },
+                artifacts={
+                    **project.get("artifacts", {}),
+                    "spec": spec_path.name,
+                    "build_plan": plan_path.name,
+                },
+            )
+            self.store.add_event(
+                project_id,
+                "design_review_completed",
+                "Electrical review produced a revised specification and build plan.",
+            )
+            self.store.append_action(
+                project_id,
+                {
+                    "type": "design_review",
+                    "provider": "deepseek",
+                    "model": metadata.get("model"),
+                    "request_id": metadata.get("request_id"),
+                    "usage": metadata.get("usage") or {},
+                    "status": "completed",
+                },
+            )
+            return {
+                "project": updated,
+                "spec": revised["spec"],
+                "build_plan": revised["build_plan"],
+                "metadata": metadata,
+            }
+        except Exception as exc:
+            self.store.update(project_id, status="failed", stage="selection")
+            self.store.add_event(
+                project_id,
+                "design_review_failed",
+                f"{type(exc).__name__}: {exc}",
+            )
+            self.store.append_action(
+                project_id,
+                {
+                    "type": "design_review",
+                    "provider": "deepseek",
+                    "status": "failed",
+                    "error": {"type": type(exc).__name__, "message": str(exc)},
+                },
+            )
+            raise

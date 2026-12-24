@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from typing import Any
 
@@ -95,3 +96,53 @@ class HardwarePlanner:
         }
         return design
 
+    def review_design(
+        self,
+        project: dict[str, Any],
+        design: dict[str, Any],
+        *,
+        review_notes: str = "",
+    ) -> dict[str, Any]:
+        """Ask DeepSeek to repair and complete a design before EDA execution."""
+
+        current = {
+            "spec": design["spec"],
+            "build_plan": design["build_plan"],
+        }
+        review_prompt = f"""Review and correct the current hardware design.
+Return the same two-key JSON contract with a complete revised design.
+
+Engineering review requirements:
+1. Check that every intentionally connected component pin is represented in connections.
+2. Check complete power and ground return paths, protection topology, LED current paths,
+   timing network, charging status LEDs, and Type-C CC termination.
+3. Do not leave an important connection implicit in prose. Put it in the connections array.
+4. Use explicit "NC" entries in an additional "unconnected_pins" list when a pin is intentionally
+   unused. Do not invent exact JLC part numbers; keep them null when not verified.
+5. Keep locks aligned with the user's explicit requirement. Do not change the product objective.
+
+Additional review focus:
+{review_notes or "Prioritize electrical completeness and manufacturability."}
+
+Current design:
+{json.dumps(current, ensure_ascii=False, separators=(",", ":"))}
+"""
+        response = self.client.complete_json(
+            system_prompt=SYSTEM_PROMPT,
+            user_prompt=review_prompt,
+            temperature=0.1,
+        )
+        raw = extract_json_object(response.content)
+        revised = validate_design_response(
+            raw,
+            project_id=str(project.get("id") or ""),
+        )
+        revised["metadata"] = {
+            "provider": "deepseek",
+            "model": response.model,
+            "request_id": response.request_id,
+            "usage": response.usage,
+            "generated_at": datetime.now(UTC).isoformat(),
+            "operation": "electrical_review",
+        }
+        return revised

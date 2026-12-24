@@ -131,6 +131,12 @@ python -m ai_lceda eda-doctor --json
 python -m ai_lceda plan <项目ID>
 ```
 
+对生成结果做电气完整性审阅和修复，并保留 `.previous.json`：
+
+```powershell
+python -m ai_lceda review <项目ID>
+```
+
 ## 目标验收案例
 
 赛事要求至少提供三个可运行案例。规划中的端到端案例见
