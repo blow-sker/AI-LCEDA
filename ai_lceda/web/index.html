@@ -22,8 +22,9 @@
       </button>
 
       <nav class="home-nav" aria-label="首页导航">
-        <a href="#workflow">工作流程</a>
-        <a href="#capabilities">核心能力</a>
+        <a href="#showcase">智能体</a>
+        <a href="#agent-canvas">工作台</a>
+        <a href="#cli">MCP / CLI</a>
         <a href="#recent">最近项目</a>
       </nav>
 
@@ -65,11 +66,175 @@
             <span>嘉立创 EDA 原生工程</span>
             <span>DeepSeek 驱动</span>
           </div>
+          <div class="hero-film-label">
+            <span>01</span>
+            <div>
+              <small>AI-LCEDA AGENT · LIVE FLUID DEMO</small>
+              <strong>从语言进入硬件制造</strong>
+            </div>
+          </div>
+          <div class="hero-film-meta">
+            <span>实时程序化背景</span>
+            <i></i>
+            <span>LOCAL AGENT</span>
+          </div>
           <a class="scroll-cue" href="#capabilities">
             <span class="scroll-mouse"><i></i></span>
             向下探索
           </a>
         </div>
+
+        <section class="story-section model-showcase-section" id="showcase">
+          <div class="showcase-title-row">
+            <div class="section-heading">
+              <span>AI-LCEDA AGENT 0.2 · PREVIEW</span>
+              <h2>从一句需求，到一块可制造的板</h2>
+              <p>不是一次性的回答，而是持续读取工程状态、调用工具、检查结果并自主修复的硬件开发过程。</p>
+            </div>
+            <button class="outline-pill" type="button" data-enter-maker>立即体验</button>
+          </div>
+
+          <div class="showcase-tabs" role="tablist" aria-label="智能体能力阶段">
+            <button class="active" data-showcase="spec" role="tab" aria-selected="true" type="button">需求理解</button>
+            <button data-showcase="selection" role="tab" aria-selected="false" type="button">硬件选型</button>
+            <button data-showcase="schematic" role="tab" aria-selected="false" type="button">原理图生成</button>
+            <button data-showcase="pcb" role="tab" aria-selected="false" type="button">PCB 实现</button>
+            <button data-showcase="delivery" role="tab" aria-selected="false" type="button">制造交付</button>
+          </div>
+
+          <div class="showcase-stage">
+            <div class="showcase-description">
+              <div class="showcase-step">01 / 05</div>
+              <h3 id="showcase-heading">把一句话变成可执行规格</h3>
+              <p id="showcase-copy">拆解供电、接口、器件、尺寸、成本和供应链约束，缺失参数显式标记为假设，关键锁定项由用户确认。</p>
+              <ul class="showcase-list" id="showcase-list">
+                <li>结构化需求与假设</li>
+                <li>功能模块和电源树</li>
+                <li>机器可校验的验收指标</li>
+              </ul>
+              <div class="preview-disclaimer"><i></i>界面为工作流预览，不代替真实执行结果</div>
+            </div>
+
+            <div class="showcase-preview">
+              <div class="preview-chrome">
+                <span></span><span></span><span></span>
+                <strong id="preview-filename">project.spec.json</strong>
+                <small>AI-LCEDA</small>
+              </div>
+
+              <div class="preview-panel" data-preview="spec">
+                <div class="spec-preview-grid">
+                  <article><small>POWER</small><strong>输入与电源树</strong><span>电压 · 电流 · 效率 · 保护</span></article>
+                  <article><small>CONTROL</small><strong>主控与调试</strong><span>算力 · 外设 · 下载接口</span></article>
+                  <article><small>CONNECT</small><strong>传感器与通信</strong><span>I²C · SPI · UART · RS485</span></article>
+                  <article><small>MECHANICAL</small><strong>结构与制造</strong><span>板框 · 层数 · 安装孔</span></article>
+                </div>
+                <div class="constraint-line"><span>LOCKED</span><div><i></i><i></i><i></i></div><strong>约束可由机器复验</strong></div>
+              </div>
+
+              <div class="preview-panel" data-preview="selection" hidden>
+                <div class="bom-preview">
+                  <div class="bom-head"><span>模块</span><span>关键指标</span><span>供应状态</span></div>
+                  <div><b>电源转换</b><span>效率 / 封装 / 温升</span><em>立创优选</em></div>
+                  <div><b>主控芯片</b><span>外设 / 引脚 / 生命周期</span><em>库存校验</em></div>
+                  <div><b>通信接口</b><span>速率 / 保护 / 隔离</span><em>替代料</em></div>
+                  <div><b>传感器</b><span>精度 / 接口 / 地址</span><em>成本比较</em></div>
+                </div>
+                <div class="selection-foot"><span>BOM MATCH</span><strong>选型结果同步进入原理图与下单清单</strong></div>
+              </div>
+
+              <div class="preview-panel" data-preview="schematic" hidden>
+                <div class="schematic-preview">
+                  <span class="schem-input">INPUT</span>
+                  <i class="schem-line line-a"></i>
+                  <span class="schem-power">POWER</span>
+                  <i class="schem-line line-b"></i>
+                  <span class="schem-mcu">MCU</span>
+                  <i class="schem-line line-c"></i>
+                  <span class="schem-io">IO</span>
+                  <i class="schem-line line-d"></i>
+                  <span class="schem-check">ERC ✓</span>
+                </div>
+                <div class="schematic-tags"><span>Source API</span><span>网络标签</span><span>网表一致性</span></div>
+              </div>
+
+              <div class="preview-panel" data-preview="pcb" hidden>
+                <div class="pcb-preview">
+                  <div class="pcb-board">
+                    <span class="p-pad p1"></span><span class="p-pad p2"></span>
+                    <span class="p-pad p3"></span><span class="p-pad p4"></span>
+                    <i class="pcb-trace t1"></i><i class="pcb-trace t2"></i>
+                    <i class="pcb-trace t3"></i><i class="pcb-trace t4"></i>
+                  </div>
+                  <div class="pcb-stats"><span><b>01</b>分区布局</span><span><b>02</b>关键网络</span><span><b>03</b>铺铜与丝印</span></div>
+                </div>
+              </div>
+
+              <div class="preview-panel" data-preview="delivery" hidden>
+                <div class="delivery-preview">
+                  <div class="file-row"><span class="file-icon">PRJ</span><div><strong>Native Project</strong><small>.eprj3 · 可继续编辑</small></div><em>READY</em></div>
+                  <div class="file-row"><span class="file-icon fab">FAB</span><div><strong>Fabrication</strong><small>Gerber · 钻孔 · 坐标</small></div><em>PACK</em></div>
+                  <div class="file-row"><span class="file-icon qa">QA</span><div><strong>Verification</strong><small>ERC · DRC · DFM · 报告</small></div><em>GATE</em></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="story-section agent-canvas-section" id="agent-canvas">
+          <div class="agent-canvas-copy">
+            <span>HARDWARE CANVAS</span>
+            <h2>像硬件总工一样管理整个开发过程</h2>
+            <p>需求、器件、原理图、PCB 和验证都在同一张工程画布中关联。修改一个需求时，智能体沿设计图定位影响范围，而不是重做整块板。</p>
+            <div class="canvas-points">
+              <article><b>01</b><div><strong>工程状态可视化</strong><small>每一步都关联真实工程与执行日志</small></div></article>
+              <article><b>02</b><div><strong>约束锁定与追踪</strong><small>锁定项与验证证据一一对应</small></div></article>
+              <article><b>03</b><div><strong>局部修复</strong><small>错误定位到具体器件、网络或对象</small></div></article>
+            </div>
+          </div>
+          <div class="canvas-demo">
+            <div class="canvas-demo-head"><span>AI-LCEDA / Project Graph</span><em>LIVE</em></div>
+            <div class="canvas-field">
+              <svg viewBox="0 0 760 440" aria-hidden="true">
+                <path d="M145 110 C230 110 230 220 330 220" />
+                <path d="M145 320 C250 320 250 220 330 220" />
+                <path d="M440 220 C515 220 515 100 610 100" />
+                <path d="M440 220 C515 220 515 345 610 345" />
+              </svg>
+              <div class="canvas-node node-brief"><small>01</small><strong>需求与约束</strong><span>LOCKED · 8</span></div>
+              <div class="canvas-node node-bom"><small>02</small><strong>器件与 BOM</strong><span>SUPPLY</span></div>
+              <div class="canvas-node node-agent"><small>AGENT</small><strong>规划与修复</strong><span>ACTIVE</span></div>
+              <div class="canvas-node node-sch"><small>03</small><strong>原理图</strong><span>ERC</span></div>
+              <div class="canvas-node node-pcb"><small>04</small><strong>PCB</strong><span>DRC · DFM</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="story-section cli-section" id="cli">
+          <div class="cli-copy">
+            <span>MCP / CLI</span>
+            <h2>让 Agent 真正操作硬件工具</h2>
+            <p>模型负责规划和解释，嘉立创 EDA CLI 负责真实执行。每个动作都有返回状态、一致性屏障和磁盘产物验证。</p>
+            <div class="cli-feature-row">
+              <article><strong>结构化工具调用</strong><small>受控参数与超时</small></article>
+              <article><strong>真实工程修改</strong><small>.eprj3 双向同步</small></article>
+              <article><strong>可复现运行</strong><small>模型、输入与日志留档</small></article>
+            </div>
+            <button class="outline-pill" type="button" data-enter-maker>打开工作台</button>
+          </div>
+          <div class="terminal-demo">
+            <div class="terminal-bar"><span></span><span></span><span></span><strong>ai-lceda</strong><em>LOCAL</em></div>
+            <div class="terminal-body">
+              <p><i>$</i> ai-lceda doctor --json</p>
+              <p class="terminal-ok">✓ JLCEDA CLI 4.1+ detected</p>
+              <p class="terminal-ok">✓ DeepSeek provider configured</p>
+              <p><i>$</i> ai-lceda start</p>
+              <p class="terminal-muted">→ opening local hardware agent workbench</p>
+              <p><i>$</i> plan "ESP32 环境采集板 · 60×40mm · 4层"</p>
+              <p class="terminal-running">● agent planning · constraints locked</p>
+            </div>
+          </div>
+        </section>
 
         <section class="story-section" id="capabilities">
           <div class="section-heading">

@@ -43,7 +43,7 @@ async function api(path, options = {}) {
   return payload;
 }
 
-function showView(view, { updateHash = true } = {}) {
+function showView(view, { updateHash = true, scroll = true } = {}) {
   const nextView = view === "maker" ? "maker" : "home";
   state.view = nextView;
   app.dataset.view = nextView;
@@ -56,7 +56,7 @@ function showView(view, { updateHash = true } = {}) {
       window.history.pushState({ view: nextView }, "", nextHash);
     }
   }
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
   if (nextView === "maker") {
     window.setTimeout(() => requirementInput.focus({ preventScroll: true }), 420);
   }
@@ -69,7 +69,80 @@ function routeFromLocation() {
     showView("maker", { updateHash: false });
     return;
   }
-  showView(hash === "#maker" ? "maker" : "home", { updateHash: false });
+  const isSectionAnchor = hash.startsWith("#") && !["#top", "#maker"].includes(hash);
+  showView(hash === "#maker" ? "maker" : "home", {
+    updateHash: false,
+    scroll: !isSectionAnchor,
+  });
+}
+
+const showcaseContent = {
+  spec: {
+    step: "01 / 05",
+    heading: "把一句话变成可执行规格",
+    copy: "拆解供电、接口、器件、尺寸、成本和供应链约束，缺失参数显式标记为假设，关键锁定项由用户确认。",
+    list: ["结构化需求与假设", "功能模块和电源树", "机器可校验的验收指标"],
+    filename: "project.spec.json",
+  },
+  selection: {
+    step: "02 / 05",
+    heading: "在真实供应链中完成选型",
+    copy: "按电气参数、封装、库存、价格、生命周期和替代料比较器件，并同步生成原理图属性与下单 BOM。",
+    list: ["参数与封装交叉校验", "立创供应链可用性", "成本、替代料与风险"],
+    filename: "bom.selection.json",
+  },
+  schematic: {
+    step: "03 / 05",
+    heading: "生成原生可编辑原理图",
+    copy: "通过嘉立创 EDA Source API 写入器件、导线、网络标签和连接关系，等待文档一致后执行 ERC。",
+    list: ["模块化连接关系", "引脚几何与网络检查", "ERC 错误定位与修复"],
+    filename: "schematic.plan.json",
+  },
+  pcb: {
+    step: "04 / 05",
+    heading: "把电路转换成可制造版图",
+    copy: "根据供电、接口、热和结构约束完成分区布局、关键网络布线、铺铜、丝印与规则验证。",
+    list: ["固定接口和安装孔", "电源与关键网络优先", "DRC / DFM 闭环"],
+    filename: "pcb.implementation.json",
+  },
+  delivery: {
+    step: "05 / 05",
+    heading: "交付可进入下单流程的完整工程包",
+    copy: "统一输出原生工程、BOM、Gerber、钻孔、贴片坐标、装配说明和可追溯验证报告。",
+    list: ["原生 .eprj3 工程", "制造与贴片文件", "版本、日志和验收证据"],
+    filename: "manufacturing.package.json",
+  },
+};
+
+let showcaseTimer = null;
+
+function showShowcase(stage) {
+  const content = showcaseContent[stage];
+  if (!content) return;
+  document.querySelectorAll("[data-showcase]").forEach((button) => {
+    const selected = button.dataset.showcase === stage;
+    button.classList.toggle("active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  document.querySelectorAll("[data-preview]").forEach((panel) => {
+    panel.hidden = panel.dataset.preview !== stage;
+  });
+  document.querySelector(".showcase-step").textContent = content.step;
+  $("showcase-heading").textContent = content.heading;
+  $("showcase-copy").textContent = content.copy;
+  $("showcase-list").innerHTML = content.list.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  $("preview-filename").textContent = content.filename;
+}
+
+function startShowcaseRotation() {
+  const stages = Object.keys(showcaseContent);
+  let index = 0;
+  window.clearInterval(showcaseTimer);
+  showcaseTimer = window.setInterval(() => {
+    if (state.view !== "home" || document.hidden) return;
+    index = (index + 1) % stages.length;
+    showShowcase(stages[index]);
+  }, 5200);
 }
 
 async function loadStatus() {
@@ -227,6 +300,15 @@ document.querySelectorAll("[data-example]").forEach((button) => {
 
 $("enter-maker").addEventListener("click", () => showView("maker"));
 $("enter-maker-top").addEventListener("click", () => showView("maker"));
+document.querySelectorAll("[data-enter-maker]").forEach((button) => {
+  button.addEventListener("click", () => showView("maker"));
+});
+document.querySelectorAll("[data-showcase]").forEach((button) => {
+  button.addEventListener("click", () => {
+    showShowcase(button.dataset.showcase);
+    startShowcaseRotation();
+  });
+});
 $("back-home").addEventListener("click", () => showView("home"));
 $("brand-home").addEventListener("click", () => showView("home"));
 $("continue-project").addEventListener("click", () => {
@@ -244,6 +326,8 @@ window.addEventListener("hashchange", routeFromLocation);
 window.addEventListener("popstate", routeFromLocation);
 
 routeFromLocation();
+showShowcase("spec");
+startShowcaseRotation();
 Promise.all([loadStatus(), loadProjects()]).catch((error) => {
   formMessage.textContent = `本地服务连接失败：${error.message}`;
 });

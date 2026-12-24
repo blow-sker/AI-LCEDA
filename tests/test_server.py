@@ -35,6 +35,9 @@ class ServerTests(unittest.TestCase):
         self.assertIn("AI改变世界", plain_text)
         self.assertIn("开始硬件开发", html)
         self.assertIn("fluid-background.js", html)
+        self.assertIn('id="showcase"', html)
+        self.assertIn('id="agent-canvas"', html)
+        self.assertIn('id="cli"', html)
 
     def test_serves_fluid_background_script(self) -> None:
         with urlopen(f"{self.base_url}/fluid-background.js", timeout=5) as response:
