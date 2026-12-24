@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import re
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -18,6 +19,7 @@ from .store import ProjectStore
 
 MAX_REQUEST_BYTES = 64 * 1024
 WEB_ROOT = Path(__file__).with_name("web")
+PROJECT_PLAN_PATTERN = re.compile(r"^/api/projects/([0-9a-f]{32})/plan$")
 
 
 class AppHTTPServer(ThreadingHTTPServer):
@@ -69,6 +71,10 @@ class AI_LCEDAHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlsplit(self.path).path
+        plan_match = PROJECT_PLAN_PATTERN.fullmatch(path)
+        if plan_match:
+            self._plan_project(plan_match.group(1))
+            return
         if path != "/api/projects":
             self._json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "NOT_FOUND"})
             return
@@ -87,6 +93,47 @@ class AI_LCEDAHandler(BaseHTTPRequestHandler):
             return
 
         self._json(HTTPStatus.CREATED, {"ok": True, "project": project})
+
+    def _plan_project(self, project_id: str) -> None:
+        from .integrations.deepseek import DeepSeekClient, DeepSeekError
+        from .orchestrator import ProjectOrchestrator
+        from .planner import HardwarePlanner
+        from .schemas import SchemaError
+
+        try:
+            orchestrator = ProjectOrchestrator(
+                self.server.store,
+                HardwarePlanner(DeepSeekClient()),
+            )
+            result = orchestrator.plan_project(project_id)
+        except KeyError:
+            self._json(
+                HTTPStatus.NOT_FOUND,
+                {"ok": False, "error": "PROJECT_NOT_FOUND"},
+            )
+            return
+        except DeepSeekError as exc:
+            self._json(
+                HTTPStatus.BAD_REQUEST,
+                {
+                    "ok": False,
+                    "error": "MODEL_CONFIGURATION_OR_REQUEST_FAILED",
+                    "message": str(exc),
+                },
+            )
+            return
+        except (SchemaError, ValueError) as exc:
+            self._json(
+                HTTPStatus.UNPROCESSABLE_ENTITY,
+                {
+                    "ok": False,
+                    "error": "INVALID_MODEL_OUTPUT",
+                    "message": str(exc),
+                },
+            )
+            return
+
+        self._json(HTTPStatus.OK, {"ok": True, **result})
 
     def _read_json(self) -> dict[str, Any]:
         try:
@@ -141,4 +188,3 @@ def create_server(
 ) -> AppHTTPServer:
     store = ProjectStore(workspace or workspace_root())
     return AppHTTPServer((host, port), store)
-

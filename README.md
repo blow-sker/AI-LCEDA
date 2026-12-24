@@ -31,7 +31,10 @@ AI-LCEDA 的最终目标是在嘉立创 EDA 专业版中生成原生可编辑工
 | 多模型抽象与嘉立创 EDA CLI 集成设计 | 已完成架构设计 |
 | 环境诊断 CLI | 已实现 |
 | 本地 Web 工作台与项目登记 | 已实现 |
-| DeepSeek 调用与 EDA 工具调用闭环 | 开发中 |
+| DeepSeek 客户端与 BuildPlan 规划器 | 已实现，待本地配置 API Key 后实测 |
+| 嘉立创 EDA CLI 安全适配器 | 已实现，真实环境检测通过 |
+| 项目状态机、规格与计划落盘 | 已实现 |
+| EDA 绘图、PCB 与制造文件执行闭环 | 开发中 |
 | 三个端到端验收案例 | 已定义，待接入真实运行 |
 | 自动生成原生 `.eprj3` | 开发中 |
 | 锁定约束增量改版 | 开发中 |
@@ -116,6 +119,18 @@ python -m ai_lceda start
 python -m unittest discover -s tests -v
 ```
 
+检查嘉立创 EDA CLI 桥接：
+
+```powershell
+python -m ai_lceda eda-doctor --json
+```
+
+对本地项目运行 DeepSeek 规划并生成 `spec.json`、`build-plan.json`：
+
+```powershell
+python -m ai_lceda plan <项目ID>
+```
+
 ## 目标验收案例
 
 赛事要求至少提供三个可运行案例。规划中的端到端案例见
@@ -131,7 +146,9 @@ python -m unittest discover -s tests -v
 
 ```text
 ai_lceda/                 环境诊断与后续智能体实现
+  integrations/           DeepSeek API 与嘉立创 EDA CLI 适配层
   web/                    本地 Web 工作台静态页面
+scripts/                  视频与开发辅助脚本
 docs/                     架构、验收标准与开发记录
 tests/                    单元测试和后续端到端测试入口
 .env.example              本地配置模板
