@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-LCEDA 本地工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div>
+        <strong>AI-LCEDA</strong>
+        <span>面向嘉立创 EDA 的硬件自主开发智能体</span>
+      </div>
+    </div>
+    <div class="status-row" id="status-row">
+      <span class="status-chip"><i></i>本地服务</span>
+      <span class="status-chip" id="model-chip"><i></i>DeepSeek 检测中</span>
+      <span class="status-chip" id="eda-chip"><i></i>嘉立创 CLI 检测中</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="composer panel">
+      <div class="eyebrow">PROJECT BRIEF</div>
+      <h1>一句话，定义一块板</h1>
+      <p class="lead">描述产品用途、供电、接口、尺寸和成本。智能体会把需求转换为可验证的硬件工程任务。</p>
+
+      <label class="sr-only" for="requirement">硬件需求</label>
+      <textarea id="requirement" maxlength="4000" placeholder="例如：做一块 USB-C 供电的 ESP32-S3 环境采集板，带温湿度传感器和 RS485，尺寸 60×40mm，四层板，BOM 成本控制在 80 元以内。"></textarea>
+
+      <div class="examples">
+        <span>快速示例</span>
+        <button type="button" data-example="做一块锂电池供电的 555 呼吸灯板，要能 Type-C 充电。">555 呼吸灯板</button>
+        <button type="button" data-example="做一块 USB-C 供电的 ESP32-S3 环境采集板，带温湿度传感器和 RS485，尺寸 60×40mm，四层板，BOM 成本控制在 80 元以内。">ESP32 采集板</button>
+      </div>
+
+      <button class="primary" id="create-button" type="button">
+        创建本地项目
+        <span>→</span>
+      </button>
+      <div class="form-message" id="form-message" role="status"></div>
+
+      <div class="safety-note">
+        <span>本地优先</span>
+        工程、约束和制造文件保存在本机；模型只接收当前任务所需内容。
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel project-panel" id="project-panel">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-orbit"><span></span></div>
+          <h2>等待第一个硬件项目</h2>
+          <p>输入一句话后，这里将显示需求、阶段进度、模型状态、验证结果和工程产物。</p>
+        </div>
+
+        <div id="project-detail" hidden>
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">ACTIVE PROJECT</div>
+              <h2 id="project-title"></h2>
+            </div>
+            <span class="phase-badge" id="project-phase">需求分析</span>
+          </div>
+          <p class="project-brief" id="project-requirement"></p>
+          <div class="project-meta" id="project-meta"></div>
+
+          <ol class="workflow" id="workflow">
+            <li data-stage="requirements"><b>01</b><span><strong>需求与约束</strong><small>产品规格、锁定项和验收目标</small></span></li>
+            <li data-stage="selection"><b>02</b><span><strong>架构与选型</strong><small>电源树、器件方案和 BOM</small></span></li>
+            <li data-stage="schematic"><b>03</b><span><strong>原理图</strong><small>嘉立创 EDA Source API</small></span></li>
+            <li data-stage="pcb"><b>04</b><span><strong>PCB</strong><small>布局、布线、铺铜与丝印</small></span></li>
+            <li data-stage="verification"><b>05</b><span><strong>规则验证</strong><small>ERC、DRC、DFM 与关键指标</small></span></li>
+            <li data-stage="delivery"><b>06</b><span><strong>制造交付</strong><small>.eprj3、BOM 和生产文件</small></span></li>
+          </ol>
+
+          <div class="execution-notice">
+            <strong>当前里程碑：项目登记</strong>
+            <p>工作台骨架已记录需求。DeepSeek 规划器和嘉立创 EDA 执行器将在下一阶段接入；当前页面不会伪造生成结果。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel projects-panel">
+        <div class="panel-heading compact">
+          <div>
+            <div class="eyebrow">LOCAL PROJECTS</div>
+            <h2>最近项目</h2>
+          </div>
+          <button class="ghost" id="refresh-button" type="button">刷新</button>
+        </div>
+        <div class="project-list" id="project-list">
+          <div class="list-placeholder">正在读取本地项目…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>AI-LCEDA <b id="version-label">local</b></span>
+    <span>真实工具执行 · 原生可编辑 · 锁定约束增量改版</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

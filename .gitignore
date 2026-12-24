@@ -22,6 +22,7 @@ npm-debug.log*
 # Local runtime data
 tmp/
 logs/
+workspace/
 dist/
 build/
 coverage/
@@ -34,4 +35,3 @@ Thumbs.db
 
 # Export cache; final deliverables belong under artifacts/
 exports/_cache/
-

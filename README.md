@@ -30,6 +30,7 @@ AI-LCEDA 的最终目标是在嘉立创 EDA 专业版中生成原生可编辑工
 | 赛事题目与项目范围 | 已确定 |
 | 多模型抽象与嘉立创 EDA CLI 集成设计 | 已完成架构设计 |
 | 环境诊断 CLI | 已实现 |
+| 本地 Web 工作台与项目登记 | 已实现 |
 | DeepSeek 调用与 EDA 工具调用闭环 | 开发中 |
 | 三个端到端验收案例 | 已定义，待接入真实运行 |
 | 自动生成原生 `.eprj3` | 开发中 |
@@ -101,6 +102,14 @@ python -m ai_lceda doctor
 python -m ai_lceda doctor --json
 ```
 
+启动本地 Web 工作台：
+
+```powershell
+python -m ai_lceda start
+```
+
+默认打开 `http://127.0.0.1:8765/`。工作台目前支持查看环境状态、一句话创建本地项目、保存需求记录和浏览项目；它不会在模型或 EDA 尚未执行时伪造生成结果。
+
 运行当前单元测试：
 
 ```powershell
@@ -122,6 +131,7 @@ python -m unittest discover -s tests -v
 
 ```text
 ai_lceda/                 环境诊断与后续智能体实现
+  web/                    本地 Web 工作台静态页面
 docs/                     架构、验收标准与开发记录
 tests/                    单元测试和后续端到端测试入口
 .env.example              本地配置模板
@@ -135,4 +145,3 @@ artifacts/                真实生成的 .eprj3、BOM、制造包与报告
 examples/                 三个展示案例的输入与预期结果
 integrations/             DeepSeek 与嘉立创 EDA CLI 适配器
 ```
-
