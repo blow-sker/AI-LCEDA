@@ -1,0 +1,31 @@
+{
+  "board": {
+    "width_mil": 1575,
+    "height_mil": 984,
+    "layers": 2
+  },
+  "router": "JLCEDA PCB_Document.autoRouting",
+  "tracks": 171,
+  "vias": 9,
+  "filled_copper_zones": 0,
+  "ground_return": "explicit routed GND tracks",
+  "rule_set": "JLCPCB Capability(Two Layers Board)",
+  "client_drc": {
+    "state": "passed",
+    "total_violations": 0
+  },
+  "netlist": {
+    "schematic_pins": 69,
+    "pcb_pads": 70,
+    "match": true
+  },
+  "previews": {
+    "pcb_2d": "artifacts/555_breather-previews/pcb.png",
+    "pcb_3d": "artifacts/555_breather-3d.png"
+  },
+  "limitations": [
+    "The custom inline footprints J1, J2, SW1, and C7 do not carry official 3D model bindings, so their 3D bodies are absent.",
+    "No filled ground plane is claimed; GND connectivity is provided by routed tracks.",
+    "Client DRC passed, but power-current capacity, thermal behavior, SI/PI, and final assembly still require engineering sign-off."
+  ]
+}

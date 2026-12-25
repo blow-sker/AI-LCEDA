@@ -36,7 +36,9 @@ AI-LCEDA 的最终目标是在嘉立创 EDA 专业版中生成原生可编辑工
 | 项目状态机、规格与计划落盘 | 已实现 |
 | 555 呼吸灯参考模块与确定性网表 | 已实现 |
 | 真实 `.eprj3` 原理图与客户端 DRC | 已实现，0 错误 |
-| EDA 绘图、PCB 与制造文件执行闭环 | 开发中 |
+| 40×25mm 双层 PCB 与客户端自动布线 | 已实现，嘉立创 DRC 0 违规 |
+| PCB 2D / 3D 真实预览 | 已实现 |
+| BOM、Gerber、坐标等制造文件 | 开发中 |
 | 三个端到端验收案例 | 已定义，待接入真实运行 |
 | 自动生成原生 `.eprj3` | 开发中 |
 | 锁定约束增量改版 | 开发中 |
@@ -145,8 +147,15 @@ python -m ai_lceda review <项目ID>
 designs/555_breather.design.json
 artifacts/555_breather/555_breather.eprj3
 artifacts/555_breather/sch/555_Breather/P1.esch2
+artifacts/555_breather/pcb/PCB1.epcb2
 artifacts/555_breather-build-report.json
+artifacts/555_breather-client-drc.json
+artifacts/555_breather-previews/pcb.png
+artifacts/555_breather-3d.png
 ```
+
+当前板采用 2 层、40×25mm，完成 26 个封装布局、171 段走线和 9 个过孔。GND
+回流由显式铜线完成，未保留未填充的覆铜边框；正式投板前仍应复核电源载流、热和装配。
 
 ## 目标验收案例
 

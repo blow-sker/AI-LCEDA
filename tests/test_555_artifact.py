@@ -41,14 +41,35 @@ class BreatherArtifactTests(unittest.TestCase):
                 encoding="utf-8"
             )
         )
+        pcb = ROOT / "artifacts" / "555_breather" / "pcb" / "PCB1.epcb2"
+        pcb_preview = ROOT / "artifacts" / "555_breather-previews" / "pcb.png"
+        preview_3d = ROOT / "artifacts" / "555_breather-3d.png"
+        client_drc = json.loads(
+            (ROOT / "artifacts" / "555_breather-client-drc.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        routing = json.loads(
+            (ROOT / "artifacts" / "555_breather-routing-summary.json").read_text(
+                encoding="utf-8"
+            )
+        )
 
         self.assertTrue(project.is_file())
         self.assertTrue(schematic.is_file())
+        self.assertTrue(pcb.is_file())
+        self.assertGreater(pcb_preview.stat().st_size, 50_000)
+        self.assertGreater(preview_3d.stat().st_size, 500_000)
         self.assertTrue(report["schDrc"]["passed"])
         self.assertEqual(report["schDrc"]["total"], 0)
         self.assertEqual(report["erc"]["errors"], [])
         self.assertTrue(report["audit"]["ok"])
         self.assertTrue(report["audit"]["netcheck"]["match"])
+        self.assertEqual(client_drc["state"], "passed")
+        self.assertEqual(client_drc["totalCount"], 0)
+        self.assertEqual(routing["tracks"], 171)
+        self.assertEqual(routing["vias"], 9)
+        self.assertEqual(routing["client_drc"]["total_violations"], 0)
 
 
 if __name__ == "__main__":

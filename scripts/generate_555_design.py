@@ -247,13 +247,41 @@ def base_design() -> dict:
         "D3": [2420, 1080, 0],
         "R10": [2630, 950, 0],
     }
+    pcb_places = {
+        "J1": [240, 520, 0],
+        "R1": [455, 700, 0],
+        "R2": [455, 590, 0],
+        "U1": [650, 650, 0],
+        "R3": [650, 410, 0],
+        "C1": [440, 830, 0],
+        "C2": [820, 700, 0],
+        "D1": [820, 900, 0],
+        "R4": [950, 900, 0],
+        "D2": [820, 820, 0],
+        "R5": [950, 820, 0],
+        "J2": [1450, 530, 0],
+        "SW1": [1280, 820, 0],
+        "U2": [1050, 610, 0],
+        "R6": [960, 430, 0],
+        "R7": [1070, 430, 0],
+        "C3": [1160, 430, 0],
+        "C4": [900, 760, 0],
+        "C5": [1050, 800, 0],
+        "C6": [1210, 650, 0],
+        "R8": [1260, 560, 0],
+        "C7": [1370, 380, 0],
+        "R9": [1260, 110, 0],
+        "Q1": [1400, 120, 0],
+        "D3": [1080, 180, 0],
+        "R10": [1200, 180, 0],
+    }
 
     return {
         "name": "555_breather",
         "notes": [
             "Type-C charging and protected 1S Li-ion battery",
             "TLC555 astable oscillator, 47k/220uF smoothing, S8050 low-side LED driver",
-            "Schematic-only milestone; PCB geometry will be authored after ERC.",
+            "PCB placement is authored here; copper is produced by the JLCEDA client auto-router and stored in the delivered project artifact.",
         ],
         "sheet": {"schematic": "555_Breather", "name": "P1"},
         "board": {"width": 1575, "height": 984, "layers": 2},
@@ -282,7 +310,20 @@ def base_design() -> dict:
             "wires": [],
             "flags": [],
         },
-        "pcb": False,
+        "pcb": {
+            "place": pcb_places,
+            "mode": "placed-only",
+            "tracks": [],
+            "vias": [],
+            "rules": {
+                "clearance": 8,
+                "trackWidth": 8,
+                "edgeClearance": 12,
+                "minDrill": 12,
+                "minRing": 4,
+                "minAngle": 45,
+            },
+        },
     }
 
 

@@ -415,10 +415,10 @@
         "ref": "D3",
         "role": "呼吸灯 LED",
         "category": "led",
-        "part_number": "LED 5mm warm white",
+        "part_number": "LED 0603 warm white",
         "manufacturer": "",
         "jlc_part_number": null,
-        "package": "THT 5mm",
+        "package": "0603",
         "quantity": 1,
         "reason": "最终视觉输出",
         "alternatives": []
