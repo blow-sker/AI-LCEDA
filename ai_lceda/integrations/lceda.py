@@ -132,6 +132,24 @@ class LcedaClient:
             raise LcedaCliError("mode query response did not include a mode")
         return str(value["mode"])
 
+    def mode_switch(self, session_id: str, target: str) -> dict[str, Any]:
+        normalized = target.strip().lower().replace("-", "_")
+        if normalized not in {"online", "half_offline", "offline"}:
+            raise ValueError("mode target must be online, half_offline, or offline")
+        envelope = self._json_command(
+            [
+                "mode",
+                "switch",
+                "--session",
+                str(session_id),
+                "--target",
+                normalized,
+            ],
+            timeout=90,
+        )
+        value = envelope.get("value")
+        return value if isinstance(value, dict) else {"value": value}
+
     def open_session(
         self,
         *,
@@ -301,4 +319,3 @@ return { projectUuid, ready };
                 f"generated source validation failed with {len(problems)} problem(s)"
             )
         return value
-

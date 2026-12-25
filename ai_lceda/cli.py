@@ -56,6 +56,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     review.add_argument("project_id", help="local project ID")
 
+    apply_block = subparsers.add_parser(
+        "apply-block",
+        help="replace a project plan with a versioned verified reference block",
+    )
+    apply_block.add_argument("project_id", help="local project ID")
+    apply_block.add_argument("block_name", help="reference block name")
+
     eda = subparsers.add_parser(
         "eda-doctor",
         help="probe the installed JLCEDA Pro CLI and editor bridge",
@@ -172,6 +179,39 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "project_id": args.project_id,
                     "status": result["project"]["status"],
                     "model": result["metadata"].get("model"),
+                    "components": len(result["build_plan"]["components"]),
+                    "connections": len(result["build_plan"]["connections"]),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    if args.command == "apply-block":
+        from .knowledge import ReferenceBlockError
+        from .orchestrator import ProjectOrchestrator
+        from .store import ProjectStore
+        from .config import workspace_root
+
+        store = ProjectStore(workspace_root())
+        orchestrator = ProjectOrchestrator(store, planner=None)  # type: ignore[arg-type]
+        try:
+            result = orchestrator.apply_reference_block(
+                args.project_id,
+                args.block_name,
+            )
+        except (ReferenceBlockError, KeyError, ValueError) as exc:
+            print(f"Apply block failed: {exc}", file=sys.stderr)
+            return 2
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "project_id": args.project_id,
+                    "status": result["project"]["status"],
+                    "block": result["metadata"]["block_id"],
+                    "version": result["metadata"]["block_version"],
                     "components": len(result["build_plan"]["components"]),
                     "connections": len(result["build_plan"]["connections"]),
                 },

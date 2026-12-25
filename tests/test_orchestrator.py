@@ -120,6 +120,27 @@ class OrchestratorTests(unittest.TestCase):
             ).is_file()
         )
 
+    def test_apply_reference_block_is_deterministic(self) -> None:
+        result = ProjectOrchestrator(
+            self.store,
+            planner=None,  # type: ignore[arg-type]
+        ).apply_reference_block(self.project["id"], "555_breather")
+
+        plan = result["build_plan"]
+        self.assertEqual(result["project"]["model"]["provider"], "reference-library")
+        self.assertEqual(len(plan["components"]), 26)
+        self.assertEqual(len(plan["connections"]), 19)
+        self.assertIn(
+            {"name": "PWM_OUT", "endpoints": ["U2.3", "R8.1"]},
+            [
+                {
+                    "name": net["name"],
+                    "endpoints": net["endpoints"],
+                }
+                for net in plan["connections"]
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

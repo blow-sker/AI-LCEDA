@@ -71,7 +71,10 @@ class LcedaClientTests(unittest.TestCase):
 
         self.assertEqual(environment.version, "4.1.140.8cc86230")
 
+    def test_mode_switch_target_is_validated(self) -> None:
+        with self.assertRaisesRegex(ValueError, "mode target"):
+            self.client.mode_switch("session-1", "invalid")
+
 
 if __name__ == "__main__":
     unittest.main()
-

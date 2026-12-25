@@ -1,0 +1,642 @@
+{
+  "block_id": "555_breather",
+  "version": "1.0.0",
+  "description": "Type-C charging, protected 1S lithium battery, TLC555 astable oscillator, RC-smoothed S8050 LED driver.",
+  "spec": {
+    "title": "Type-C 充电锂电池 555 呼吸灯板",
+    "summary": "单节自带保护板锂电池供电，TP4056 完成 500mA 充电，TLC555 产生低频方波，经 RC 平滑和 S8050 驱动实现 LED 渐亮渐暗。",
+    "assumptions": [
+      "使用自带保护板、容量不小于 1000mAh 的单节 3.7V 锂电池",
+      "仅使用 Type-C 的 5V 充电能力，不实现 USB 数据通信",
+      "默认 2 层板、40×25mm、板厚 1.6mm"
+    ],
+    "constraints": [
+      {
+        "id": "CON-001",
+        "type": "power_input",
+        "value": "USB Type-C 5V",
+        "locked": true,
+        "source": "requirement"
+      },
+      {
+        "id": "CON-002",
+        "type": "timer",
+        "value": "TLC555",
+        "locked": true,
+        "source": "requirement"
+      },
+      {
+        "id": "CON-003",
+        "type": "battery_protection",
+        "value": "protected 1S lithium battery pack",
+        "locked": true,
+        "source": "engineering"
+      },
+      {
+        "id": "CON-004",
+        "type": "pcb",
+        "value": "2-layer, 40x25mm",
+        "locked": false,
+        "source": "assumption"
+      }
+    ],
+    "electrical": {
+      "usb": "5V",
+      "battery": "1S Li-ion 3.0-4.2V",
+      "charge_current_ma": 500,
+      "led_driver": "RC-smoothed S8050"
+    },
+    "mechanical": {
+      "dimensions_mm": {
+        "length": 40,
+        "width": 25
+      },
+      "mounting_holes": "none"
+    },
+    "interfaces": [
+      {
+        "name": "USB-C",
+        "type": "power-only"
+      },
+      {
+        "name": "Battery",
+        "type": "JST-PH 2-pin"
+      }
+    ],
+    "environment": {
+      "target": "indoor prototype"
+    },
+    "cost": {
+      "currency": "CNY",
+      "target_bom_max": 20
+    }
+  },
+  "build_plan": {
+    "architecture": {
+      "blocks": [
+        {
+          "id": "USB_IN",
+          "name": "USB-C 5V 输入",
+          "purpose": "提供 5V 电源与 CC 下拉"
+        },
+        {
+          "id": "CHARGER",
+          "name": "TP4056 充电",
+          "purpose": "为单节锂电池提供 500mA 恒流恒压充电"
+        },
+        {
+          "id": "TIMER",
+          "name": "TLC555 低频振荡",
+          "purpose": "在 3V 以上电源下产生约 1.45 秒周期方波"
+        },
+        {
+          "id": "BREATH_DRIVER",
+          "name": "RC 平滑与 LED 驱动",
+          "purpose": "将方波平滑为渐变电压并驱动 LED"
+        }
+      ],
+      "power_tree": [
+        {
+          "from": "USB-C VBUS",
+          "to": "TP4056 VCC/CE",
+          "rail": "VBUS_5V",
+          "notes": "10uF 输入去耦"
+        },
+        {
+          "from": "TP4056 BAT",
+          "to": "protected battery",
+          "rail": "BAT_PLUS",
+          "notes": "充电电流由 2.4k PROG 设置"
+        },
+        {
+          "from": "BAT_PLUS",
+          "to": "SW1",
+          "rail": "BAT_PLUS",
+          "notes": "总电源开关"
+        },
+        {
+          "from": "SW1",
+          "to": "TLC555 and LED",
+          "rail": "VCC_SW",
+          "notes": "10uF + 100nF 去耦"
+        }
+      ]
+    },
+    "components": [
+      {
+        "ref": "J1",
+        "role": "USB Type-C 5V 输入母座",
+        "category": "connector",
+        "part_number": "USB-C 16P SMD",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "SMD-16P",
+        "quantity": 1,
+        "reason": "支持 5V 充电与 CC 配置",
+        "alternatives": []
+      },
+      {
+        "ref": "R1",
+        "role": "CC1 下拉",
+        "category": "resistor",
+        "part_number": "5.1k 1% 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "Type-C Sink 配置",
+        "alternatives": []
+      },
+      {
+        "ref": "R2",
+        "role": "CC2 下拉",
+        "category": "resistor",
+        "part_number": "5.1k 1% 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "Type-C Sink 配置",
+        "alternatives": []
+      },
+      {
+        "ref": "U1",
+        "role": "单节锂电池线性充电器",
+        "category": "ic",
+        "part_number": "TP4056",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "SOP-8",
+        "quantity": 1,
+        "reason": "常见 1S 锂电池充电管理",
+        "alternatives": []
+      },
+      {
+        "ref": "R3",
+        "role": "充电电流设定",
+        "category": "resistor",
+        "part_number": "2.4k 1% 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "将 TP4056 充电电流设定为约 500mA",
+        "alternatives": []
+      },
+      {
+        "ref": "C1",
+        "role": "USB 输入去耦",
+        "category": "capacitor",
+        "part_number": "10uF 10V X5R",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0805",
+        "quantity": 1,
+        "reason": "TP4056 输入去耦",
+        "alternatives": []
+      },
+      {
+        "ref": "C2",
+        "role": "电池输出去耦",
+        "category": "capacitor",
+        "part_number": "10uF 10V X5R",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0805",
+        "quantity": 1,
+        "reason": "TP4056 BAT 输出稳定",
+        "alternatives": []
+      },
+      {
+        "ref": "D1",
+        "role": "充电状态 LED",
+        "category": "led",
+        "part_number": "LED red 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "指示正在充电",
+        "alternatives": []
+      },
+      {
+        "ref": "R4",
+        "role": "充电状态 LED 限流",
+        "category": "resistor",
+        "part_number": "1k 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "限制充电指示 LED 电流",
+        "alternatives": []
+      },
+      {
+        "ref": "D2",
+        "role": "充满状态 LED",
+        "category": "led",
+        "part_number": "LED green 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "指示充电完成",
+        "alternatives": []
+      },
+      {
+        "ref": "R5",
+        "role": "充满状态 LED 限流",
+        "category": "resistor",
+        "part_number": "1k 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "限制充满指示 LED 电流",
+        "alternatives": []
+      },
+      {
+        "ref": "J2",
+        "role": "锂电池接口",
+        "category": "connector",
+        "part_number": "JST-PH 2-pin",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "PH-2A",
+        "quantity": 1,
+        "reason": "连接自带保护板的 1S 电池",
+        "alternatives": []
+      },
+      {
+        "ref": "SW1",
+        "role": "后级电源开关",
+        "category": "switch",
+        "part_number": "SPDT slide switch",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "SMD",
+        "quantity": 1,
+        "reason": "控制 555 与 LED 电源",
+        "alternatives": []
+      },
+      {
+        "ref": "U2",
+        "role": "555 定时器",
+        "category": "ic",
+        "part_number": "TLC555",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "SOP-8",
+        "quantity": 1,
+        "reason": "CMOS 555 可在单节锂电池电压下工作",
+        "alternatives": []
+      },
+      {
+        "ref": "R6",
+        "role": "555 定时电阻 RA",
+        "category": "resistor",
+        "part_number": "10k 1% 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "连接 VCC 与 DIS",
+        "alternatives": []
+      },
+      {
+        "ref": "R7",
+        "role": "555 定时电阻 RB",
+        "category": "resistor",
+        "part_number": "100k 1% 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "连接 DIS 与 THR/TRI",
+        "alternatives": []
+      },
+      {
+        "ref": "C3",
+        "role": "555 定时电容",
+        "category": "capacitor",
+        "part_number": "10uF 16V",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0805",
+        "quantity": 1,
+        "reason": "产生约 1.45 秒振荡周期",
+        "alternatives": []
+      },
+      {
+        "ref": "C4",
+        "role": "VCC_SW 储能去耦",
+        "category": "capacitor",
+        "part_number": "10uF 10V X5R",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0805",
+        "quantity": 1,
+        "reason": "稳定 555 与 LED 驱动电源",
+        "alternatives": []
+      },
+      {
+        "ref": "C5",
+        "role": "TLC555 高频去耦",
+        "category": "capacitor",
+        "part_number": "100nF 16V X7R",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "靠近 TLC555 电源脚",
+        "alternatives": []
+      },
+      {
+        "ref": "C6",
+        "role": "控制电压旁路",
+        "category": "capacitor",
+        "part_number": "10nF 16V X7R",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "TLC555 CONTROL 脚旁路",
+        "alternatives": []
+      },
+      {
+        "ref": "R8",
+        "role": "呼吸包络滤波电阻",
+        "category": "resistor",
+        "part_number": "47k 1% 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "与 C7 平滑方波",
+        "alternatives": []
+      },
+      {
+        "ref": "C7",
+        "role": "呼吸包络滤波电容",
+        "category": "capacitor",
+        "part_number": "220uF 10V",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "SMD electrolytic 6.3mm",
+        "quantity": 1,
+        "reason": "产生渐亮渐暗包络",
+        "alternatives": []
+      },
+      {
+        "ref": "R9",
+        "role": "三极管基极限流",
+        "category": "resistor",
+        "part_number": "10k 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "连接 RC 节点与 S8050 基极",
+        "alternatives": []
+      },
+      {
+        "ref": "Q1",
+        "role": "LED 低侧驱动器",
+        "category": "transistor",
+        "part_number": "S8050",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "SOT-23",
+        "quantity": 1,
+        "reason": "由平滑电压控制 LED 电流",
+        "alternatives": []
+      },
+      {
+        "ref": "D3",
+        "role": "呼吸灯 LED",
+        "category": "led",
+        "part_number": "LED 5mm warm white",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "THT 5mm",
+        "quantity": 1,
+        "reason": "最终视觉输出",
+        "alternatives": []
+      },
+      {
+        "ref": "R10",
+        "role": "LED 主限流",
+        "category": "resistor",
+        "part_number": "100R 1% 0603",
+        "manufacturer": "",
+        "jlc_part_number": null,
+        "package": "0603",
+        "quantity": 1,
+        "reason": "限制 LED 峰值电流约 10-15mA",
+        "alternatives": []
+      }
+    ],
+    "connections": [
+      {
+        "name": "VBUS_5V",
+        "net_class": "power",
+        "endpoints": ["J1.VBUS", "U1.4", "U1.8", "C1.1", "R4.1", "R5.1"]
+      },
+      {
+        "name": "GND",
+        "net_class": "ground",
+        "endpoints": ["J1.GND", "J1.SHIELD", "U1.3", "U1.1", "C1.2", "C2.2", "R1.2", "R2.2", "R3.2", "C3.2", "C4.2", "C5.2", "C6.2", "J2.NEG", "U2.1", "Q1.E", "C7.2"]
+      },
+      {
+        "name": "BAT_PLUS",
+        "net_class": "power",
+        "endpoints": ["U1.5", "C2.1", "J2.POS", "SW1.1"]
+      },
+      {
+        "name": "VCC_SW",
+        "net_class": "power",
+        "endpoints": ["SW1.2", "U2.8", "U2.4", "C4.1", "C5.1", "D3.A", "R6.1"]
+      },
+      {
+        "name": "CC1",
+        "net_class": "signal",
+        "endpoints": ["J1.CC1", "R1.1"]
+      },
+      {
+        "name": "CC2",
+        "net_class": "signal",
+        "endpoints": ["J1.CC2", "R2.1"]
+      },
+      {
+        "name": "PROG",
+        "net_class": "signal",
+        "endpoints": ["U1.2", "R3.1"]
+      },
+      {
+        "name": "CHRG_N",
+        "net_class": "signal",
+        "endpoints": ["U1.7", "D1.K"]
+      },
+      {
+        "name": "CHRG_LED_A",
+        "net_class": "signal",
+        "endpoints": ["R4.2", "D1.A"]
+      },
+      {
+        "name": "STDBY_N",
+        "net_class": "signal",
+        "endpoints": ["U1.6", "D2.K"]
+      },
+      {
+        "name": "STDBY_LED_A",
+        "net_class": "signal",
+        "endpoints": ["R5.2", "D2.A"]
+      },
+      {
+        "name": "TIMING_C",
+        "net_class": "signal",
+        "endpoints": ["U2.2", "U2.6", "R7.2", "C3.1"]
+      },
+      {
+        "name": "DISCHARGE",
+        "net_class": "signal",
+        "endpoints": ["U2.7", "R6.2", "R7.1"]
+      },
+      {
+        "name": "CONTROL_REF",
+        "net_class": "signal",
+        "endpoints": ["U2.5", "C6.1"]
+      },
+      {
+        "name": "PWM_OUT",
+        "net_class": "signal",
+        "endpoints": ["U2.3", "R8.1"]
+      },
+      {
+        "name": "SMOOTH_RC",
+        "net_class": "signal",
+        "endpoints": ["R8.2", "C7.1", "R9.1"]
+      },
+      {
+        "name": "DRIVE_BASE",
+        "net_class": "signal",
+        "endpoints": ["R9.2", "Q1.B"]
+      },
+      {
+        "name": "LED_K",
+        "net_class": "signal",
+        "endpoints": ["D3.K", "R10.1"]
+      },
+      {
+        "name": "DRIVE_COLLECTOR",
+        "net_class": "signal",
+        "endpoints": ["R10.2", "Q1.C"]
+      }
+    ],
+    "unconnected_pins": [
+      {
+        "ref": "J1",
+        "pin": "D+",
+        "reason": "仅充电，不实现 USB 数据"
+      },
+      {
+        "ref": "J1",
+        "pin": "D-",
+        "reason": "仅充电，不实现 USB 数据"
+      }
+    ],
+    "pcb_constraints": {
+      "layers": 2,
+      "board_shape": "rectangle",
+      "dimensions_mm": {
+        "length": 40,
+        "width": 25
+      },
+      "thickness_mm": 1.6,
+      "placement_groups": [
+        {
+          "name": "USB 与充电",
+          "components": ["J1", "R1", "R2", "U1", "R3", "C1", "C2", "D1", "R4", "D2", "R5"],
+          "notes": "USB-C 朝板边，R3 靠近 TP4056 PROG"
+        },
+        {
+          "name": "电池与开关",
+          "components": ["J2", "SW1"],
+          "notes": "J2 与 SW1 靠板边"
+        },
+        {
+          "name": "555 与呼吸驱动",
+          "components": ["U2", "R6", "R7", "C3", "C4", "C5", "C6", "R8", "C7", "R9", "Q1", "D3", "R10"],
+          "notes": "C5 紧邻 U2，C7 靠近 Q1，D3 置于板面可视位置"
+        }
+      ]
+    },
+    "locks": [
+      {
+        "id": "LOCK-001",
+        "target": "U2",
+        "value": "TLC555",
+        "reason": "CMOS 555 适应单节锂电池电压"
+      },
+      {
+        "id": "LOCK-002",
+        "target": "J1",
+        "value": "USB Type-C",
+        "reason": "用户要求 Type-C 充电"
+      },
+      {
+        "id": "LOCK-003",
+        "target": "J2",
+        "value": "protected 1S lithium battery pack",
+        "reason": "简化并避免重复设计电池保护电路"
+      }
+    ],
+    "verification": [
+      "netlist completeness",
+      "ERC",
+      "DRC",
+      "DFM",
+      "VBUS_5V and VCC_SW continuity",
+      "charge current target 500mA",
+      "TLC555 period target about 1.45s",
+      "D3 smooth brightness modulation"
+    ],
+    "actions": [
+      {
+        "action": "create_project",
+        "tool": "jlceda-cli",
+        "description": "创建 2 层 40×25mm .eprj3 工程"
+      },
+      {
+        "action": "create_schematic",
+        "tool": "jlceda-cli",
+        "description": "创建原理图页面并写入经验证的 555 呼吸灯模块"
+      },
+      {
+        "action": "run_erc",
+        "tool": "jlceda-cli",
+        "description": "运行 ERC 并修复阻断问题"
+      },
+      {
+        "action": "create_pcb",
+        "tool": "jlceda-cli",
+        "description": "从原理图导入 PCB 并设置 40×25mm 板框"
+      },
+      {
+        "action": "route_pcb",
+        "tool": "jlceda-cli",
+        "description": "完成布局、走线、铺铜和丝印"
+      },
+      {
+        "action": "run_drc_dfm",
+        "tool": "jlceda-cli",
+        "description": "运行 DRC、DFM 并将阻断项清零"
+      },
+      {
+        "action": "export_manufacturing",
+        "tool": "jlceda-cli",
+        "description": "导出 BOM、Gerber、钻孔和贴片坐标"
+      }
+    ]
+  }
+}
